@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BLL/HotelSistema.BLL.csproj" Id="5aadb1cc-290c-420c-8fb5-0a0e300de54c" />
+  <Project Path="Data/HotelSistema.Data.csproj" />
+  <Project Path="Model/HotelSistema.Model.csproj" />
+  <Project Path="Web/HotelSistema.Web.csproj" />
+</Solution>

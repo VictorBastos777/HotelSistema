@@ -1,0 +1,106 @@
+@model HotelSistema.Web.Models.HospedeViewModel
+
+@{
+    ViewData["Title"] = "Novo Hóspede";
+}
+
+<h3 class="fw-bold mb-4 text-primary">Adicionar Novo Hóspede</h3>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="NomeCompleto" class="form-label fw-semibold">Nome Completo <span class="text-danger">*</span></label>
+                    <input asp-for="NomeCompleto" class="form-control bg-light" />
+                    <span asp-validation-for="NomeCompleto" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CpfPassaporte" class="form-label fw-semibold">CPF/Passaporte <span class="text-danger">*</span></label>
+                    <input asp-for="CpfPassaporte" class="form-control bg-light" />
+                    <span asp-validation-for="CpfPassaporte" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label fw-semibold"></label>
+                    <input asp-for="Email" class="form-control bg-light" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Telefone" class="form-label fw-semibold"></label>
+                    <input asp-for="Telefone" class="form-control bg-light" />
+                    <span asp-validation-for="Telefone" class="text-danger"></span>
+                </div>
+                
+                <h5 class="mt-4 mb-2 fw-bold text-secondary">Endereço</h5>
+                
+                <div class="col-md-3">
+                    <label asp-for="Cep" class="form-label fw-semibold"></label>
+                    <input asp-for="Cep" class="form-control bg-light" />
+                    <span asp-validation-for="Cep" class="text-danger"></span>
+                </div>
+                <div class="col-md-7">
+                    <label asp-for="Logradouro" class="form-label fw-semibold"></label>
+                    <input asp-for="Logradouro" class="form-control bg-light" />
+                    <span asp-validation-for="Logradouro" class="text-danger"></span>
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="EnderecoNumero" class="form-label fw-semibold"></label>
+                    <input asp-for="EnderecoNumero" class="form-control bg-light" />
+                    <span asp-validation-for="EnderecoNumero" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Bairro" class="form-label fw-semibold"></label>
+                    <input asp-for="Bairro" class="form-control bg-light" />
+                    <span asp-validation-for="Bairro" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Complemento" class="form-label fw-semibold"></label>
+                    <input asp-for="Complemento" class="form-control bg-light" />
+                    <span asp-validation-for="Complemento" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Cidade <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <input type="number" id="auxIdCidade" class="form-control bg-light" placeholder="ID" style="max-width: 90px;" />
+                        <select asp-for="IdCidade" class="form-select bg-light select2" asp-items="ViewBag.Cidades">
+                            <option value="">Selecione...</option>
+                        </select>
+                    </div>
+                    <span asp-validation-for="IdCidade" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">Salvar Hóspede</button>
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancelar e Voltar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('.select2').select2({
+                theme: 'bootstrap-5',
+                width: '100%'
+            });
+
+            $('#auxIdCidade').on('input', function() {
+                var val = $(this).val();
+                $('#IdCidade').val(val).trigger('change.select2');
+            });
+
+            $('#IdCidade').on('change', function() {
+                var val = $(this).val();
+                $('#auxIdCidade').val(val);
+            });
+        });
+    </script>
+}

@@ -1,0 +1,348 @@
+@model HotelSistema.Web.Models.ProdutoViewModel
+
+@{
+    ViewData["Title"] = "Editar Produto: " + Model.Descricao;
+}
+
+<div class="mb-4">
+    <div class="text-uppercase text-muted small fw-bold">Página Atual</div>
+    <h2 class="fw-bold mb-1">Estoque</h2>
+    <p class="text-muted mb-0">Atualize as informações do produto no estoque.</p>
+</div>
+
+<form asp-action="Edit" method="post" id="formProduto">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            
+            <!-- 1. INFORMAÇÕES BÁSICAS -->
+            <h5 class="fw-bold mb-3 text-secondary">
+                Informações Básicas
+            </h5>
+
+            <div class="row g-2 mb-3">
+                <div class="col-md-8">
+                    <label asp-for="Descricao" class="form-label fw-semibold small mb-1">Descrição do Produto <span class="text-danger">*</span></label>
+                    <input asp-for="Descricao" class="form-control form-control-sm bg-light" autofocus />
+                    <span asp-validation-for="Descricao" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="CodigoBarras" class="form-label fw-semibold small mb-1">Código de Barras</label>
+                    <input asp-for="CodigoBarras" class="form-control form-control-sm bg-light" />
+                    <span asp-validation-for="CodigoBarras" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small mb-1">Marca <span class="text-danger">*</span></label>
+                    <div class="input-group input-group-sm flex-nowrap">
+                        <select asp-for="IdMarca" class="form-select form-select-sm bg-light select2" asp-items="ViewBag.Marcas">
+                            <option value="">Selecione...</option>
+                        </select>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnAbrirModalMarca" title="Nova Marca" data-bs-toggle="modal" data-bs-target="#modalNovaMarca">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="IdMarca" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small mb-1">Grupo <span class="text-danger">*</span></label>
+                    <div class="input-group input-group-sm flex-nowrap">
+                        <select asp-for="IdGrupo" class="form-select form-select-sm bg-light select2" asp-items="ViewBag.Grupos">
+                            <option value="">Selecione...</option>
+                        </select>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnAbrirModalGrupo" title="Novo Grupo" data-bs-toggle="modal" data-bs-target="#modalNovoGrupo">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="IdGrupo" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small mb-1">Unidade Medida <span class="text-danger">*</span></label>
+                    <div class="input-group input-group-sm flex-nowrap">
+                        <select asp-for="IdUnidade" class="form-select form-select-sm bg-light select2" asp-items="ViewBag.Unidades">
+                            <option value="">Selecione...</option>
+                        </select>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnAbrirModalUnidade" title="Nova Unidade" data-bs-toggle="modal" data-bs-target="#modalNovaUnidade">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="IdUnidade" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="PesoBruto" class="form-label fw-semibold small mb-1">Peso Bruto (kg)</label>
+                    <input asp-for="PesoBruto" class="form-control form-control-sm bg-light" type="number" step="0.001" />
+                    <span asp-validation-for="PesoBruto" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="PesoLiquido" class="form-label fw-semibold small mb-1">Peso Líquido (kg)</label>
+                    <input asp-for="PesoLiquido" class="form-control form-control-sm bg-light" type="number" step="0.001" />
+                    <span asp-validation-for="PesoLiquido" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- 2. PREÇOS E ESTOQUE -->
+            <h5 class="fw-bold mb-3 text-secondary pt-3 border-top">
+                Preços e Estoque
+            </h5>
+
+            <div class="row g-2 mb-3">
+                <div class="col-md-3">
+                    <label asp-for="PrecoCompra" class="form-label fw-semibold small mb-1">Preço de Compra (R$) <span class="text-danger">*</span></label>
+                    <input asp-for="PrecoCompra" class="form-control form-control-sm bg-light" type="number" step="0.01" />
+                    <span asp-validation-for="PrecoCompra" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="PrecoVenda" class="form-label fw-semibold small mb-1">Preço de Venda (R$) <span class="text-danger">*</span></label>
+                    <input asp-for="PrecoVenda" class="form-control form-control-sm bg-light" type="number" step="0.01" />
+                    <span asp-validation-for="PrecoVenda" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="CustoMedio" class="form-label fw-semibold small mb-1">Custo Médio (R$)</label>
+                    <input asp-for="CustoMedio" class="form-control form-control-sm bg-light" type="number" step="0.01" />
+                    <span asp-validation-for="CustoMedio" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Saldo" class="form-label fw-semibold small mb-1">Saldo Atual</label>
+                    <input asp-for="Saldo" class="form-control form-control-sm bg-light" type="number" step="0.001" />
+                    <span asp-validation-for="Saldo" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                    Cancelar e Voltar
+                </a>
+                <button type="submit" class="btn btn-success px-4 shadow-sm" style="background-color: #2e7d32; border-color: #2e7d32;">
+                    <i class="bi bi-save me-1"></i>Salvar Alterações
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: NOVA MARCA -->
+<div class="modal fade" id="modalNovaMarca" tabindex="-1" aria-labelledby="modalNovaMarcaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="modalNovaMarcaLabel">
+                    <i class="bi bi-tag-fill me-2"></i>Cadastrar Nova Marca
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="modalMarcaErro" class="alert alert-danger d-none py-2" role="alert"></div>
+                <div class="mb-2">
+                    <label for="modalMarcaNome" class="form-label fw-semibold small mb-1">Nome da Marca <span class="text-danger">*</span></label>
+                    <input type="text" id="modalMarcaNome" class="form-control form-control-sm bg-light" placeholder="Ex: Votoran, Tigre, Suvinil" />
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary px-4" id="btnSalvarMarcaModal">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="spinnerMarca" role="status"></span>
+                    Salvar Marca
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: NOVO GRUPO -->
+<div class="modal fade" id="modalNovoGrupo" tabindex="-1" aria-labelledby="modalNovoGrupoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="modalNovoGrupoLabel">
+                    <i class="bi bi-collection-fill me-2"></i>Cadastrar Novo Grupo
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="modalGrupoErro" class="alert alert-danger d-none py-2" role="alert"></div>
+                <div class="mb-2">
+                    <label for="modalGrupoNome" class="form-label fw-semibold small mb-1">Nome do Grupo <span class="text-danger">*</span></label>
+                    <input type="text" id="modalGrupoNome" class="form-control form-control-sm bg-light" placeholder="Ex: Materiais Básicos, Alimentos, Bebidas" />
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary px-4" id="btnSalvarGrupoModal">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="spinnerGrupo" role="status"></span>
+                    Salvar Grupo
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: NOVA UNIDADE DE MEDIDA -->
+<div class="modal fade" id="modalNovaUnidade" tabindex="-1" aria-labelledby="modalNovaUnidadeLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="modalNovaUnidadeLabel">
+                    <i class="bi bi-rulers me-2"></i>Cadastrar Unidade de Medida
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="modalUnidadeErro" class="alert alert-danger d-none py-2" role="alert"></div>
+                <div class="mb-2">
+                    <label for="modalUnidadeSigla" class="form-label fw-semibold small mb-1">Sigla <span class="text-danger">*</span></label>
+                    <input type="text" id="modalUnidadeSigla" class="form-control form-control-sm bg-light text-uppercase" maxlength="10" placeholder="Ex: SC, M2, TON" />
+                </div>
+                <div class="mb-2">
+                    <label for="modalUnidadeDescricao" class="form-label fw-semibold small mb-1">Descrição</label>
+                    <input type="text" id="modalUnidadeDescricao" class="form-control form-control-sm bg-light" placeholder="Ex: Saco, Metro Quadrado" />
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary px-4" id="btnSalvarUnidadeModal">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="spinnerUnidade" role="status"></span>
+                    Salvar Unidade
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            $('.select2').select2({
+                theme: 'bootstrap-5',
+                width: '100%'
+            });
+
+            // AJAX: Salvar Marca Modal
+            $('#btnSalvarMarcaModal').on('click', function() {
+                var nome = $('#modalMarcaNome').val().trim();
+                if (!nome) {
+                    $('#modalMarcaErro').text('Informe o nome da marca.').removeClass('d-none');
+                    return;
+                }
+
+                $('#spinnerMarca').removeClass('d-none');
+                $('#btnSalvarMarcaModal').prop('disabled', true);
+                $('#modalMarcaErro').addClass('d-none');
+
+                $.ajax({
+                    url: '@Url.Action("CriarMarcaAjax", "Produtos")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ nome: nome }),
+                    success: function(resp) {
+                        if (resp.sucesso) {
+                            var novaOpcao = new Option(resp.descricao, resp.id, true, true);
+                            $('#IdMarca').append(novaOpcao).trigger('change');
+                            bootstrap.Modal.getInstance(document.getElementById('modalNovaMarca')).hide();
+                            $('#modalMarcaNome').val('');
+                        } else {
+                            $('#modalMarcaErro').text(resp.mensagem || 'Erro ao cadastrar marca.').removeClass('d-none');
+                        }
+                    },
+                    error: function() {
+                        $('#modalMarcaErro').text('Erro ao comunicar com o servidor.').removeClass('d-none');
+                    },
+                    complete: function() {
+                        $('#spinnerMarca').addClass('d-none');
+                        $('#btnSalvarMarcaModal').prop('disabled', false);
+                    }
+                });
+            });
+
+            // AJAX: Salvar Grupo Modal
+            $('#btnSalvarGrupoModal').on('click', function() {
+                var nome = $('#modalGrupoNome').val().trim();
+                if (!nome) {
+                    $('#modalGrupoErro').text('Informe o nome do grupo.').removeClass('d-none');
+                    return;
+                }
+
+                $('#spinnerGrupo').removeClass('d-none');
+                $('#btnSalvarGrupoModal').prop('disabled', true);
+                $('#modalGrupoErro').addClass('d-none');
+
+                $.ajax({
+                    url: '@Url.Action("CriarGrupoAjax", "Produtos")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ nome: nome }),
+                    success: function(resp) {
+                        if (resp.sucesso) {
+                            var novaOpcao = new Option(resp.descricao, resp.id, true, true);
+                            $('#IdGrupo').append(novaOpcao).trigger('change');
+                            bootstrap.Modal.getInstance(document.getElementById('modalNovoGrupo')).hide();
+                            $('#modalGrupoNome').val('');
+                        } else {
+                            $('#modalGrupoErro').text(resp.mensagem || 'Erro ao cadastrar grupo.').removeClass('d-none');
+                        }
+                    },
+                    error: function() {
+                        $('#modalGrupoErro').text('Erro ao comunicar com o servidor.').removeClass('d-none');
+                    },
+                    complete: function() {
+                        $('#spinnerGrupo').addClass('d-none');
+                        $('#btnSalvarGrupoModal').prop('disabled', false);
+                    }
+                });
+            });
+
+            // AJAX: Salvar Unidade Modal
+            $('#btnSalvarUnidadeModal').on('click', function() {
+                var sigla = $('#modalUnidadeSigla').val().trim();
+                var desc = $('#modalUnidadeDescricao').val().trim();
+                if (!sigla) {
+                    $('#modalUnidadeErro').text('Informe a sigla da unidade.').removeClass('d-none');
+                    return;
+                }
+
+                $('#spinnerUnidade').removeClass('d-none');
+                $('#btnSalvarUnidadeModal').prop('disabled', true);
+                $('#modalUnidadeErro').addClass('d-none');
+
+                $.ajax({
+                    url: '@Url.Action("CriarUnidadeAjax", "Produtos")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ sigla: sigla, descricao: desc }),
+                    success: function(resp) {
+                        if (resp.sucesso) {
+                            var novaOpcao = new Option(resp.descricao, resp.id, true, true);
+                            $('#IdUnidade').append(novaOpcao).trigger('change');
+                            bootstrap.Modal.getInstance(document.getElementById('modalNovaUnidade')).hide();
+                            $('#modalUnidadeSigla').val('');
+                            $('#modalUnidadeDescricao').val('');
+                        } else {
+                            $('#modalUnidadeErro').text(resp.mensagem || 'Erro ao cadastrar unidade.').removeClass('d-none');
+                        }
+                    },
+                    error: function() {
+                        $('#modalUnidadeErro').text('Erro ao comunicar com o servidor.').removeClass('d-none');
+                    },
+                    complete: function() {
+                        $('#spinnerUnidade').addClass('d-none');
+                        $('#btnSalvarUnidadeModal').prop('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
+}

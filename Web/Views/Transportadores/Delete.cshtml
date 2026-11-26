@@ -1,0 +1,42 @@
+@model HotelSistema.Web.Models.TransportadorViewModel
+
+@{
+    ViewData["Title"] = "Excluir Transportador";
+}
+
+<h3 class="fw-bold mb-4 text-danger">Excluir Transportador</h3>
+
+<div class="alert alert-warning shadow-sm border-warning" role="alert">
+    <h5 class="alert-heading fw-bold">Atenção!</h5>
+    <p class="mb-0">Tem certeza que deseja excluir o transportador <strong>@Model.RazaoSocial</strong>? Esta ação removerá o registro permanentemente.</p>
+</div>
+
+<div class="card shadow-sm border-danger border-opacity-50">
+    <div class="card-body">
+        <form asp-action="Delete">
+            <input type="hidden" asp-for="Id" />
+
+            <dl class="row mb-0">
+                <dt class="col-sm-3 text-muted">ID</dt>
+                <dd class="col-sm-9 fw-semibold">#@Model.Id</dd>
+
+                <dt class="col-sm-3 text-muted">Razão Social</dt>
+                <dd class="col-sm-9 fw-bold">@Model.RazaoSocial</dd>
+
+                <dt class="col-sm-3 text-muted">Nome Fantasia / Apelido</dt>
+                <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.NomeFantasia) ? "-" : Model.NomeFantasia)</dd>
+
+                <dt class="col-sm-3 text-muted">CPF / CNPJ</dt>
+                <dd class="col-sm-9 font-monospace">@(string.IsNullOrEmpty(Model.CnpjCpf) ? "-" : Model.CnpjCpf)</dd>
+
+                <dt class="col-sm-3 text-muted">Cidade / UF</dt>
+                <dd class="col-sm-9">@Model.NomeCidade - @Model.Uf</dd>
+            </dl>
+
+            <div class="mt-4 pt-3 border-top d-flex gap-2">
+                <button type="submit" class="btn btn-danger px-4">Confirmar Exclusão</button>
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

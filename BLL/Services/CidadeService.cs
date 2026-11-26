@@ -19,12 +19,18 @@ namespace HotelSistema.BLL.Services
 
         public async Task<IEnumerable<Cidade>> ObterTodosAsync()
         {
-            return await _context.Cidades.ToListAsync();
+            return await _context.Cidades
+                .Include(c => c.Estado)
+                    .ThenInclude(e => e!.Pais)
+                .ToListAsync();
         }
 
         public async Task<Cidade?> ObterPorIdAsync(int id)
         {
-            return await _context.Cidades.FirstOrDefaultAsync(c => c.id == id);
+            return await _context.Cidades
+                .Include(c => c.Estado)
+                    .ThenInclude(e => e!.Pais)
+                .FirstOrDefaultAsync(c => c.id == id);
         }
 
         public async Task<Cidade> AdicionarAsync(Cidade cidade)

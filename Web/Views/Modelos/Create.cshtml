@@ -1,0 +1,152 @@
+@model HotelSistema.Web.Models.ModeloViewModel
+
+@{
+    ViewData["Title"] = "Novo Modelo";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-decoration-none text-muted small d-inline-flex align-items-center mb-2">
+        <i class="bi bi-arrow-left me-1"></i>Voltar para Modelos
+    </a>
+    <h2 class="fw-bold mb-1">Novo Modelo</h2>
+    <p class="text-muted mb-4">Informe o modelo e selecione sua marca.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 col-xl-7">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <form asp-action="Create" method="post" id="formModelo">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <!-- DADOS DO MODELO -->
+                    <div class="d-flex align-items-center gap-2 mb-4 text-secondary">
+                        <i class="bi bi-card-text fs-5"></i>
+                        <span class="text-uppercase fw-bold small" style="letter-spacing: 0.5px;">DADOS DO MODELO</span>
+                    </div>
+
+                    <!-- Nome do modelo -->
+                    <div class="mb-3">
+                        <label asp-for="Nome" class="form-label fw-semibold small mb-1">Nome do modelo <span class="text-danger">*</span></label>
+                        <input asp-for="Nome" class="form-control form-control-sm bg-light" placeholder="Ex: FH 540, Sprinter 417" autofocus />
+                        <span asp-validation-for="Nome" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Marca com + Nova marca -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label asp-for="IdMarca" class="form-label fw-semibold small mb-0">Marca <span class="text-danger">*</span></label>
+                            <button type="button" class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold text-primary" data-bs-toggle="modal" data-bs-target="#modalNovaMarca">
+                                + Nova marca
+                            </button>
+                        </div>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-tag"></i></span>
+                            <select asp-for="IdMarca" asp-items="ViewBag.Marcas" class="form-select form-select-sm bg-light border-start-0" id="selectMarca">
+                                <option value="">Selecione uma marca</option>
+                            </select>
+                        </div>
+                        <span asp-validation-for="IdMarca" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Botões de Ação -->
+                    <div class="d-flex justify-content-end align-items-center gap-3 pt-4 border-top mt-4">
+                        <a asp-action="Index" class="btn btn-link text-muted text-decoration-none px-3">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center gap-2" style="background-color: #2e7d32; border-color: #2e7d32;">
+                            <i class="bi bi-save"></i>Salvar Modelo
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: NOVA MARCA                          -->
+<!-- ========================================== -->
+<div class="modal fade" id="modalNovaMarca" tabindex="-1" aria-labelledby="modalNovaMarcaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="modalNovaMarcaLabel">
+                    <i class="bi bi-tag-fill me-2"></i>Cadastrar Nova Marca
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="modalMarcaErro" class="alert alert-danger d-none" role="alert"></div>
+                <div class="mb-2">
+                    <label class="form-label fw-semibold small mb-1">Nome da Marca <span class="text-danger">*</span></label>
+                    <input type="text" id="modalMarcaNome" class="form-control form-control-sm" placeholder="Ex: Nike, Volvo, Scania" />
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnSalvarMarcaModal">
+                    <span class="spinner-border spinner-border-sm me-1 d-none" id="spinnerMarca" role="status" aria-hidden="true"></span>
+                    Salvar Marca
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(document).ready(function() {
+            // Foco ao abrir modal de Marca
+            $('#modalNovaMarca').on('shown.bs.modal', function() {
+                $('#modalMarcaNome').trigger('focus');
+            });
+
+            // Tecla Enter no input do modal
+            $('#modalMarcaNome').on('keypress', function(e) {
+                if (e.which === 13) {
+                    e.preventDefault();
+                    $('#btnSalvarMarcaModal').trigger('click');
+                }
+            });
+
+            // AJAX: Salvar Marca Modal
+            $('#btnSalvarMarcaModal').on('click', function() {
+                var nome = $('#modalMarcaNome').val().trim();
+                if (!nome) {
+                    $('#modalMarcaErro').text('Informe o nome da marca.').removeClass('d-none');
+                    return;
+                }
+
+                $('#spinnerMarca').removeClass('d-none');
+                $('#btnSalvarMarcaModal').prop('disabled', true);
+                $('#modalMarcaErro').addClass('d-none');
+
+                $.ajax({
+                    url: '@Url.Action("CriarMarcaAjax", "Modelos")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ nome: nome }),
+                    success: function(resp) {
+                        if (resp.sucesso) {
+                            var novaOpcao = new Option(resp.descricao, resp.id, true, true);
+                            $('#selectMarca').append(novaOpcao).trigger('change');
+                            bootstrap.Modal.getInstance(document.getElementById('modalNovaMarca')).hide();
+                            $('#modalMarcaNome').val('');
+                        } else {
+                            $('#modalMarcaErro').text(resp.mensagem || 'Erro ao cadastrar marca.').removeClass('d-none');
+                        }
+                    },
+                    error: function() {
+                        $('#modalMarcaErro').text('Erro ao comunicar com o servidor.').removeClass('d-none');
+                    },
+                    complete: function() {
+                        $('#spinnerMarca').addClass('d-none');
+                        $('#btnSalvarMarcaModal').prop('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
+}

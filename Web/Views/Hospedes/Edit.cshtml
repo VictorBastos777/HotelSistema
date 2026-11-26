@@ -7,64 +7,133 @@
 <h3 class="fw-bold mb-4 text-primary">Editar Cadastro: @Model.NomeCompleto</h3>
 
 <div class="card shadow-sm border-0">
-    <div class="card-body">
-        <form asp-action="Edit">
+    <div class="card-body p-4">
+        <form asp-action="Edit" method="post" id="formHospede">
             <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
             <input type="hidden" asp-for="Id" />
-            
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label asp-for="NomeCompleto" class="form-label fw-semibold">Nome Completo <span class="text-danger">*</span></label>
-                    <input asp-for="NomeCompleto" class="form-control bg-light" />
-                    <span asp-validation-for="NomeCompleto" class="text-danger"></span>
-                </div>
-                <div class="col-md-6">
-                    <label asp-for="CpfPassaporte" class="form-label fw-semibold">CPF/Passaporte <span class="text-danger">*</span></label>
-                    <input asp-for="CpfPassaporte" class="form-control bg-light" />
-                    <span asp-validation-for="CpfPassaporte" class="text-danger"></span>
-                </div>
-                <div class="col-md-6">
-                    <label asp-for="Email" class="form-label fw-semibold"></label>
-                    <input asp-for="Email" class="form-control bg-light" />
-                    <span asp-validation-for="Email" class="text-danger"></span>
-                </div>
-                <div class="col-md-6">
-                    <label asp-for="Telefone" class="form-label fw-semibold"></label>
-                    <input asp-for="Telefone" class="form-control bg-light" />
-                    <span asp-validation-for="Telefone" class="text-danger"></span>
-                </div>
-                
-                <h5 class="mt-4 mb-2 fw-bold text-secondary">Endereço</h5>
-                
+
+            <div class="row g-2 mb-3">
                 <div class="col-md-3">
-                    <label asp-for="Cep" class="form-label fw-semibold"></label>
-                    <input asp-for="Cep" class="form-control bg-light" />
-                    <span asp-validation-for="Cep" class="text-danger"></span>
+                    <label asp-for="TipoPessoa" class="form-label fw-semibold small mb-1">Tipo de Pessoa <span class="text-danger">*</span></label>
+                    <select asp-for="TipoPessoa" class="form-select form-select-sm bg-light" id="selectTipoPessoa">
+                        <option value="1">Pessoa Física</option>
+                        <option value="2">Pessoa Jurídica</option>
+                    </select>
+                    <span asp-validation-for="TipoPessoa" class="text-danger small"></span>
                 </div>
-                <div class="col-md-7">
-                    <label asp-for="Logradouro" class="form-label fw-semibold"></label>
-                    <input asp-for="Logradouro" class="form-control bg-light" />
-                    <span asp-validation-for="Logradouro" class="text-danger"></span>
+
+                <div class="col-md-5">
+                    <label asp-for="NomeCompleto" class="form-label fw-semibold small mb-1" id="lblNomeHospede">Nome Completo <span class="text-danger">*</span></label>
+                    <input asp-for="NomeCompleto" class="form-control form-control-sm bg-light" id="txtNomeHospede" autofocus />
+                    <span asp-validation-for="NomeCompleto" class="text-danger small"></span>
                 </div>
-                <div class="col-md-2">
-                    <label asp-for="EnderecoNumero" class="form-label fw-semibold"></label>
-                    <input asp-for="EnderecoNumero" class="form-control bg-light" />
-                    <span asp-validation-for="EnderecoNumero" class="text-danger"></span>
-                </div>
-                <div class="col-md-6">
-                    <label asp-for="Bairro" class="form-label fw-semibold"></label>
-                    <input asp-for="Bairro" class="form-control bg-light" />
-                    <span asp-validation-for="Bairro" class="text-danger"></span>
-                </div>
-                <div class="col-md-6">
-                    <label asp-for="Complemento" class="form-label fw-semibold"></label>
-                    <input asp-for="Complemento" class="form-control bg-light" />
-                    <span asp-validation-for="Complemento" class="text-danger"></span>
-                </div>
+
                 <div class="col-md-4">
-                    <label asp-for="IdCidade" class="form-label fw-semibold">Cidade <span class="text-danger">*</span></label>
-                    <input asp-for="IdCidade" class="form-control bg-light" type="number" />
-                    <span asp-validation-for="IdCidade" class="text-danger"></span>
+                    <label asp-for="CpfPassaporte" class="form-label fw-semibold small mb-1" id="lblCpfCnpj">CPF/Passaporte <span class="text-danger">*</span></label>
+                    <input asp-for="CpfPassaporte" class="form-control form-control-sm bg-light" id="txtCpfCnpj" />
+                    <span asp-validation-for="CpfPassaporte" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="RgInscricaoEstadual" class="form-label fw-semibold small mb-1" id="lblRgIe">RG</label>
+                    <input asp-for="RgInscricaoEstadual" class="form-control form-control-sm bg-light" id="txtRgIe" />
+                    <span asp-validation-for="RgInscricaoEstadual" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Telefone" class="form-label fw-semibold small mb-1">Telefone</label>
+                    <input asp-for="Telefone" class="form-control form-control-sm bg-light" />
+                    <span asp-validation-for="Telefone" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Email" class="form-label fw-semibold small mb-1">E-mail</label>
+                    <input asp-for="Email" class="form-control form-control-sm bg-light" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Site" class="form-label fw-semibold small mb-1">Site</label>
+                    <input asp-for="Site" class="form-control form-control-sm bg-light" />
+                    <span asp-validation-for="Site" class="text-danger small"></span>
+                </div>
+
+                <!-- Seção Endereço -->
+                <div class="col-12">
+                    <h5 class="mt-3 mb-1 fw-bold text-secondary border-bottom pb-2">
+                        <i class="bi bi-geo-alt me-1 text-primary"></i>Endereço
+                    </h5>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Cep" class="form-label fw-semibold small mb-1">CEP</label>
+                    <input asp-for="Cep" class="form-control form-control-sm bg-light" />
+                    <span asp-validation-for="Cep" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-7">
+                    <label asp-for="Logradouro" class="form-label fw-semibold small mb-1">Logradouro <span class="text-danger">*</span></label>
+                    <input asp-for="Logradouro" class="form-control form-control-sm bg-light" />
+                    <span asp-validation-for="Logradouro" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-2">
+                    <label asp-for="EnderecoNumero" class="form-label fw-semibold small mb-1">Número</label>
+                    <input asp-for="EnderecoNumero" class="form-control form-control-sm bg-light" />
+                    <span asp-validation-for="EnderecoNumero" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Bairro" class="form-label fw-semibold small mb-1">Bairro <span class="text-danger">*</span></label>
+                    <input asp-for="Bairro" class="form-control form-control-sm bg-light" />
+                    <span asp-validation-for="Bairro" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Complemento" class="form-label fw-semibold small mb-1">Complemento</label>
+                    <input asp-for="Complemento" class="form-control form-control-sm bg-light" />
+                    <span asp-validation-for="Complemento" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small mb-1">Cidade <span class="text-danger">*</span></label>
+                    <div class="input-group input-group-sm flex-nowrap">
+                        <input type="number" id="auxIdCidade" class="form-control form-control-sm bg-light" placeholder="ID" style="max-width: 80px;" />
+                        <select asp-for="IdCidade" class="form-select form-select-sm bg-light select2" asp-items="ViewBag.Cidades">
+                            <option value="">Selecione...</option>
+                        </select>
+                        <button type="button" class="btn btn-outline-primary" id="btnAbrirModalCidade" title="Adicionar Nova Cidade" data-bs-toggle="modal" data-bs-target="#modalNovaCidade">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="IdCidade" class="text-danger small"></span>
+                </div>
+
+                <!-- Seção Financeiro -->
+                <div class="col-12">
+                    <h5 class="mt-3 mb-1 fw-bold text-secondary border-bottom pb-2">
+                        <i class="bi bi-credit-card me-1 text-primary"></i>Condição de Pagamento e Crédito
+                    </h5>
+                </div>
+
+                <div class="col-md-8">
+                    <label class="form-label fw-semibold small mb-1">Condição de Pagamento</label>
+                    <div class="input-group input-group-sm flex-nowrap">
+                        <input type="number" id="auxIdCondicao" class="form-control form-control-sm bg-light" placeholder="ID" style="max-width: 80px;" />
+                        <select asp-for="IdCondicaoPagamento" class="form-select form-select-sm bg-light select2" asp-items="ViewBag.CondicoesPagamento">
+                            <option value="">Selecione...</option>
+                        </select>
+                        <button type="button" class="btn btn-outline-primary" id="btnAbrirModalCondicao" title="Adicionar Nova Condição" data-bs-toggle="modal" data-bs-target="#modalNovaCondicao">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="IdCondicaoPagamento" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="LimiteCredito" class="form-label fw-semibold small mb-1">Limite de Crédito (R$)</label>
+                    <input asp-for="LimiteCredito" class="form-control form-control-sm bg-light" type="number" step="0.01" />
+                    <span asp-validation-for="LimiteCredito" class="text-danger small"></span>
                 </div>
             </div>
 
@@ -76,6 +145,395 @@
     </div>
 </div>
 
+<!-- ========================================== -->
+<!-- MODAL: NOVA CIDADE                         -->
+<!-- ========================================== -->
+<div class="modal fade" id="modalNovaCidade" tabindex="-1" aria-labelledby="modalNovaCidadeLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="modalNovaCidadeLabel">
+                    <i class="bi bi-geo-alt-fill me-2"></i>Cadastrar Nova Cidade
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="modalCidadeErro" class="alert alert-danger d-none py-2" role="alert"></div>
+                
+                <div class="mb-3">
+                    <label for="modalCidadeNome" class="form-label fw-semibold small mb-1">Nome da Cidade <span class="text-danger">*</span></label>
+                    <input type="text" id="modalCidadeNome" class="form-control form-control-sm bg-light" placeholder="Ex: Sorocaba" />
+                </div>
+                
+                <div class="mb-3">
+                    <label for="modalCidadeEstadoId" class="form-label fw-semibold small mb-1">Estado / UF <span class="text-danger">*</span></label>
+                    <div class="input-group input-group-sm">
+                        <select id="modalCidadeEstadoId" class="form-select form-select-sm bg-light" asp-items="ViewBag.Estados">
+                            <option value="">Selecione o Estado...</option>
+                        </select>
+                        <button type="button" class="btn btn-outline-secondary" id="btnAbrirModalEstado" title="Adicionar Novo Estado" data-bs-toggle="modal" data-bs-target="#modalNovoEstado">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary btn-sm px-4" id="btnSalvarCidadeModal">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="spinnerCidade" role="status"></span>
+                    Salvar Cidade
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: NOVO ESTADO                         -->
+<!-- ========================================== -->
+<div class="modal fade" id="modalNovoEstado" tabindex="-1" aria-labelledby="modalNovoEstadoLabel" aria-hidden="true" style="z-index: 1070;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-secondary text-white">
+                <h5 class="modal-title fw-bold" id="modalNovoEstadoLabel">
+                    <i class="bi bi-map-fill me-2"></i>Cadastrar Novo Estado
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="modalEstadoErro" class="alert alert-danger d-none py-2" role="alert"></div>
+                
+                <div class="mb-3">
+                    <label for="modalEstadoNome" class="form-label fw-semibold small mb-1">Nome do Estado <span class="text-danger">*</span></label>
+                    <input type="text" id="modalEstadoNome" class="form-control form-control-sm bg-light" placeholder="Ex: São Paulo" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="modalEstadoUf" class="form-label fw-semibold small mb-1">Sigla / UF <span class="text-danger">*</span></label>
+                    <input type="text" id="modalEstadoUf" class="form-control form-control-sm bg-light text-uppercase" maxlength="2" placeholder="Ex: SP" />
+                </div>
+                
+                <div class="mb-3">
+                    <label for="modalEstadoPaisId" class="form-label fw-semibold small mb-1">País <span class="text-danger">*</span></label>
+                    <div class="input-group input-group-sm">
+                        <select id="modalEstadoPaisId" class="form-select form-select-sm bg-light" asp-items="ViewBag.Paises">
+                            <option value="">Selecione o País...</option>
+                        </select>
+                        <button type="button" class="btn btn-outline-dark" id="btnAbrirModalPais" title="Adicionar Novo País" data-bs-toggle="modal" data-bs-target="#modalNovoPais">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-secondary btn-sm px-4 text-white" id="btnSalvarEstadoModal">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="spinnerEstado" role="status"></span>
+                    Salvar Estado
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: NOVO PAÍS                           -->
+<!-- ========================================== -->
+<div class="modal fade" id="modalNovoPais" tabindex="-1" aria-labelledby="modalNovoPaisLabel" aria-hidden="true" style="z-index: 1080;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title fw-bold" id="modalNovoPaisLabel">
+                    <i class="bi bi-globe me-2"></i>Cadastrar Novo País
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="modalPaisErro" class="alert alert-danger d-none py-2" role="alert"></div>
+                
+                <div class="mb-3">
+                    <label for="modalPaisNome" class="form-label fw-semibold small mb-1">Nome do País <span class="text-danger">*</span></label>
+                    <input type="text" id="modalPaisNome" class="form-control form-control-sm bg-light" placeholder="Ex: Brasil" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="modalPaisUf" class="form-label fw-semibold small mb-1">Sigla</label>
+                    <input type="text" id="modalPaisUf" class="form-control form-control-sm bg-light text-uppercase" maxlength="10" placeholder="Ex: BR" />
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-dark btn-sm px-4" id="btnSalvarPaisModal">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="spinnerPais" role="status"></span>
+                    Salvar País
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: NOVA CONDIÇÃO DE PAGAMENTO          -->
+<!-- ========================================== -->
+<div class="modal fade" id="modalNovaCondicao" tabindex="-1" aria-labelledby="modalNovaCondicaoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="modalNovaCondicaoLabel">
+                    <i class="bi bi-credit-card-fill me-2"></i>Nova Condição de Pagamento
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="modalCondicaoErro" class="alert alert-danger d-none py-2" role="alert"></div>
+
+                <div class="mb-3">
+                    <label for="modalCondicaoDescricao" class="form-label fw-semibold small mb-1">Descrição <span class="text-danger">*</span></label>
+                    <input type="text" id="modalCondicaoDescricao" class="form-control form-control-sm bg-light" placeholder="Ex: 30 / 60 Dias ou À Vista" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="modalCondicaoParcelas" class="form-label fw-semibold small mb-1">Quantidade de Parcelas <span class="text-danger">*</span></label>
+                    <input type="number" id="modalCondicaoParcelas" class="form-control form-control-sm bg-light" value="1" min="1" max="120" />
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary btn-sm px-4" id="btnSalvarCondicaoModal">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="spinnerCondicao" role="status"></span>
+                    Salvar Condição
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Inicializar Select2
+            $('.select2').select2({
+                theme: 'bootstrap-5',
+                width: '100%'
+            });
+
+            // 1. Alternância Dinâmica PF/PJ
+            function ajustarTipoPessoa() {
+                var tipo = $('#selectTipoPessoa').val();
+                if (tipo == '2') {
+                    // Pessoa Jurídica
+                    $('#lblNomeHospede').html('Razão Social / Nome Fantasia <span class="text-danger">*</span>');
+                    $('#txtNomeHospede').attr('placeholder', 'Ex: Hotelaria & Turismo Ltda');
+                    $('#lblCpfCnpj').html('CNPJ <span class="text-danger">*</span>');
+                    $('#txtCpfCnpj').attr('placeholder', '00.000.000/0000-00');
+                    $('#lblRgIe').text('Inscrição Estadual');
+                    $('#txtRgIe').attr('placeholder', 'Ex: 123.456.789.000');
+                } else {
+                    // Pessoa Física
+                    $('#lblNomeHospede').html('Nome Completo <span class="text-danger">*</span>');
+                    $('#txtNomeHospede').attr('placeholder', 'Ex: João da Silva');
+                    $('#lblCpfCnpj').html('CPF/Passaporte <span class="text-danger">*</span>');
+                    $('#txtCpfCnpj').attr('placeholder', '000.000.000-00');
+                    $('#lblRgIe').text('RG');
+                    $('#txtRgIe').attr('placeholder', 'Ex: 12.345.678-9');
+                }
+            }
+
+            $('#selectTipoPessoa').on('change', ajustarTipoPessoa);
+            ajustarTipoPessoa();
+
+            // 2. Sincronização ID <-> Select2 (Cidade)
+            $('#auxIdCidade').on('input', function() {
+                var val = $(this).val();
+                $('#IdCidade').val(val).trigger('change.select2');
+            });
+            $('#IdCidade').on('change', function() {
+                $('#auxIdCidade').val($(this).val());
+            });
+            if ($('#IdCidade').val()) {
+                $('#auxIdCidade').val($('#IdCidade').val());
+            }
+
+            // 3. Sincronização ID <-> Select2 (Condição de Pagamento)
+            $('#auxIdCondicao').on('input', function() {
+                var val = $(this).val();
+                $('#IdCondicaoPagamento').val(val).trigger('change.select2');
+            });
+            $('#IdCondicaoPagamento').on('change', function() {
+                $('#auxIdCondicao').val($(this).val());
+            });
+            if ($('#IdCondicaoPagamento').val()) {
+                $('#auxIdCondicao').val($('#IdCondicaoPagamento').val());
+            }
+
+            // 4. AJAX: Salvar Nova Cidade
+            $('#btnSalvarCidadeModal').on('click', function() {
+                var nome = $('#modalCidadeNome').val().trim();
+                var estadoId = $('#modalCidadeEstadoId').val();
+
+                if (!nome || !estadoId) {
+                    $('#modalCidadeErro').text('Preencha o nome da cidade e selecione o estado.').removeClass('d-none');
+                    return;
+                }
+
+                $('#spinnerCidade').removeClass('d-none');
+                $('#btnSalvarCidadeModal').prop('disabled', true);
+                $('#modalCidadeErro').addClass('d-none');
+
+                $.ajax({
+                    url: '@Url.Action("CriarCidadeAjax", "Hospedes")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ nome: nome, id_estado: parseInt(estadoId) }),
+                    success: function(resp) {
+                        if (resp.sucesso) {
+                            var novaOpcao = new Option(resp.cidade.descricao, resp.cidade.id, true, true);
+                            $('#IdCidade').append(novaOpcao).trigger('change');
+                            $('#auxIdCidade').val(resp.cidade.id);
+                            bootstrap.Modal.getInstance(document.getElementById('modalNovaCidade')).hide();
+                            $('#modalCidadeNome').val('');
+                            $('#modalCidadeEstadoId').val('');
+                        } else {
+                            $('#modalCidadeErro').text(resp.mensagem || 'Erro ao cadastrar cidade.').removeClass('d-none');
+                        }
+                    },
+                    error: function() {
+                        $('#modalCidadeErro').text('Erro na requisição ao servidor.').removeClass('d-none');
+                    },
+                    complete: function() {
+                        $('#spinnerCidade').addClass('d-none');
+                        $('#btnSalvarCidadeModal').prop('disabled', false);
+                    }
+                });
+            });
+
+            // 5. AJAX: Salvar Novo Estado
+            $('#btnSalvarEstadoModal').on('click', function() {
+                var nome = $('#modalEstadoNome').val().trim();
+                var uf = $('#modalEstadoUf').val().trim();
+                var paisId = $('#modalEstadoPaisId').val();
+
+                if (!nome || !uf || !paisId) {
+                    $('#modalEstadoErro').text('Preencha o nome, UF e selecione o país.').removeClass('d-none');
+                    return;
+                }
+
+                $('#spinnerEstado').removeClass('d-none');
+                $('#btnSalvarEstadoModal').prop('disabled', true);
+                $('#modalEstadoErro').addClass('d-none');
+
+                $.ajax({
+                    url: '@Url.Action("CriarEstadoAjax", "Hospedes")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ estado: nome, siglaEstado: uf, id_pais: parseInt(paisId) }),
+                    success: function(resp) {
+                        if (resp.sucesso) {
+                            var novaOpcao = new Option(resp.estado.descricao, resp.estado.id, true, true);
+                            $('#modalCidadeEstadoId').append(novaOpcao).val(resp.estado.id);
+                            bootstrap.Modal.getInstance(document.getElementById('modalNovoEstado')).hide();
+                            $('#modalEstadoNome').val('');
+                            $('#modalEstadoUf').val('');
+                            $('#modalEstadoPaisId').val('');
+                        } else {
+                            $('#modalEstadoErro').text(resp.mensagem || 'Erro ao cadastrar estado.').removeClass('d-none');
+                        }
+                    },
+                    error: function() {
+                        $('#modalEstadoErro').text('Erro na requisição ao servidor.').removeClass('d-none');
+                    },
+                    complete: function() {
+                        $('#spinnerEstado').addClass('d-none');
+                        $('#btnSalvarEstadoModal').prop('disabled', false);
+                    }
+                });
+            });
+
+            // 6. AJAX: Salvar Novo País
+            $('#btnSalvarPaisModal').on('click', function() {
+                var nome = $('#modalPaisNome').val().trim();
+                var uf = $('#modalPaisUf').val().trim();
+
+                if (!nome) {
+                    $('#modalPaisErro').text('Preencha o nome do país.').removeClass('d-none');
+                    return;
+                }
+
+                $('#spinnerPais').removeClass('d-none');
+                $('#btnSalvarPaisModal').prop('disabled', true);
+                $('#modalPaisErro').addClass('d-none');
+
+                $.ajax({
+                    url: '@Url.Action("CriarPaisAjax", "Hospedes")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ nome: nome, sigla: uf }),
+                    success: function(resp) {
+                        if (resp.sucesso) {
+                            var novaOpcao = new Option(resp.pais.descricao, resp.pais.id, true, true);
+                            $('#modalEstadoPaisId').append(novaOpcao).val(resp.pais.id);
+                            bootstrap.Modal.getInstance(document.getElementById('modalNovoPais')).hide();
+                            $('#modalPaisNome').val('');
+                            $('#modalPaisUf').val('');
+                        } else {
+                            $('#modalPaisErro').text(resp.mensagem || 'Erro ao cadastrar país.').removeClass('d-none');
+                        }
+                    },
+                    error: function() {
+                        $('#modalPaisErro').text('Erro na requisição ao servidor.').removeClass('d-none');
+                    },
+                    complete: function() {
+                        $('#spinnerPais').addClass('d-none');
+                        $('#btnSalvarPaisModal').prop('disabled', false);
+                    }
+                });
+            });
+
+            // 7. AJAX: Salvar Nova Condição de Pagamento
+            $('#btnSalvarCondicaoModal').on('click', function() {
+                var desc = $('#modalCondicaoDescricao').val().trim();
+                var parcelas = $('#modalCondicaoParcelas').val();
+
+                if (!desc || !parcelas) {
+                    $('#modalCondicaoErro').text('Informe a descrição e a quantidade de parcelas.').removeClass('d-none');
+                    return;
+                }
+
+                $('#spinnerCondicao').removeClass('d-none');
+                $('#btnSalvarCondicaoModal').prop('disabled', true);
+                $('#modalCondicaoErro').addClass('d-none');
+
+                $.ajax({
+                    url: '@Url.Action("CriarCondicaoPagamentoAjax", "Hospedes")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ descricao: desc, qtdParcelas: parseInt(parcelas) }),
+                    success: function(resp) {
+                        if (resp.sucesso) {
+                            var novaOpcao = new Option(resp.condicao.descricao, resp.condicao.id, true, true);
+                            $('#IdCondicaoPagamento').append(novaOpcao).trigger('change');
+                            $('#auxIdCondicao').val(resp.condicao.id);
+                            bootstrap.Modal.getInstance(document.getElementById('modalNovaCondicao')).hide();
+                            $('#modalCondicaoDescricao').val('');
+                            $('#modalCondicaoParcelas').val(1);
+                        } else {
+                            $('#modalCondicaoErro').text(resp.mensagem || 'Erro ao cadastrar condição de pagamento.').removeClass('d-none');
+                        }
+                    },
+                    error: function() {
+                        $('#modalCondicaoErro').text('Erro na requisição ao servidor.').removeClass('d-none');
+                    },
+                    complete: function() {
+                        $('#spinnerCondicao').addClass('d-none');
+                        $('#btnSalvarCondicaoModal').prop('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
 }

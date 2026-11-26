@@ -1,0 +1,1168 @@
+@model HotelSistema.Web.Models.CompraViewModel
+
+@{
+    ViewData["Title"] = "Nova compra";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-decoration-none text-muted small d-inline-flex align-items-center mb-2">
+        <i class="bi bi-arrow-left me-1"></i>Voltar para compras
+    </a>
+    <h2 class="fw-bold mb-1">Nova compra</h2>
+    <p class="text-muted mb-4">Registre a nota fiscal de entrada, adicione os produtos e gere o contas a pagar.</p>
+</div>
+
+<form asp-action="Create" method="post" id="formCompra">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-4 p-md-5">
+
+            <!-- ========================================== -->
+            <!-- 1. IDENTIFICAÇÃO DA NOTA                  -->
+            <!-- ========================================== -->
+            <div class="mb-3">
+                <h5 class="fw-bold mb-1"><i class="bi bi-receipt me-2 text-primary"></i>Identificação da nota</h5>
+                <p class="text-muted small mb-3">Modelo, Série, Número da NF-e e Fornecedor formam a identificação única da compra.</p>
+
+                <!-- Linha 1: Modelo, Série, Número, Fornecedor -->
+                <div class="row g-2 mb-3">
+                    <div class="col-md-2">
+                        <label asp-for="Modelo" class="form-label fw-semibold small mb-1">Modelo <span class="text-danger">*</span></label>
+                        <input asp-for="Modelo" class="form-control form-control-sm bg-light" type="number" min="1" />
+                        <span asp-validation-for="Modelo" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label asp-for="Serie" class="form-label fw-semibold small mb-1">Série <span class="text-danger">*</span></label>
+                        <input asp-for="Serie" class="form-control form-control-sm bg-light" type="number" min="1" />
+                        <span asp-validation-for="Serie" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="Numero" class="form-label fw-semibold small mb-1">Número da NF-e <span class="text-danger">*</span></label>
+                        <input asp-for="Numero" id="Numero" class="form-control form-control-sm bg-light" type="number" min="1" placeholder="Ex: 10420" autofocus />
+                        <span asp-validation-for="Numero" class="text-danger small"></span>
+                        <div id="avisoNfeDuplicada" class="text-danger small fw-semibold mt-1 d-none">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i><span id="textoAvisoNfeDuplicada">Esta NF-e já foi lançada no sistema.</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-5">
+                        <label asp-for="FornCodigo" class="form-label fw-semibold small mb-1">Fornecedor <span class="text-danger">*</span></label>
+                        <div class="input-group input-group-sm flex-nowrap">
+                            <select asp-for="FornCodigo" asp-items="ViewBag.Fornecedores" class="form-select form-select-sm bg-light" id="FornCodigo">
+                                <option value="">Selecione...</option>
+                            </select>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btnAbrirModalFornecedor" title="Cadastrar Novo Fornecedor" data-bs-toggle="modal" data-bs-target="#modalNovoFornecedor">
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="FornCodigo" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <!-- Linha 2: Datas, Forma de Pagamento, Condição de Pagamento -->
+                @{
+                    var dataHojeIso = DateTime.Today.ToString("yyyy-MM-dd");
+                }
+                <div class="row g-2">
+                    <div class="col-md-2">
+                        <label asp-for="DataEmissao" class="form-label fw-semibold small mb-1">Data de emissão <span class="text-danger">*</span></label>
+                        <input asp-for="DataEmissao" id="DataEmissao" class="form-control form-control-sm bg-light" type="date" max="@dataHojeIso" />
+                        <span asp-validation-for="DataEmissao" class="text-danger small"></span>
+                        <div id="avisoDataEmissao" class="text-danger small fw-semibold mt-1 d-none">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i><span id="textoAvisoDataEmissao"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label asp-for="DataEntrada" class="form-label fw-semibold small mb-1">Data de entrada <span class="text-danger">*</span></label>
+                        <input asp-for="DataEntrada" id="DataEntrada" class="form-control form-control-sm bg-light" type="date" max="@dataHojeIso" />
+                        <span asp-validation-for="DataEntrada" class="text-danger small"></span>
+                        <div id="avisoDataEntrada" class="text-danger small fw-semibold mt-1 d-none">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i><span id="textoAvisoDataEntrada"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="IdFormaPagamento" class="form-label fw-semibold small mb-1">Forma de pagamento</label>
+                        <select asp-for="IdFormaPagamento" asp-items="ViewBag.FormasPagamento" class="form-select form-select-sm bg-light">
+                            <option value="">Selecione...</option>
+                        </select>
+                        <span asp-validation-for="IdFormaPagamento" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="IdCondPagamento" class="form-label fw-semibold small mb-1">Condição de pagamento</label>
+                        <select asp-for="IdCondPagamento" asp-items="ViewBag.CondicoesPagamento" class="form-select form-select-sm bg-light">
+                            <option value="">Selecione...</option>
+                        </select>
+                        <span asp-validation-for="IdCondPagamento" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4 text-muted" />
+
+            <!-- ========================================== -->
+            <!-- 2. ITENS DA COMPRA (PRODUTOS)             -->
+            <!-- ========================================== -->
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-1"><i class="bi bi-box-seam me-2 text-primary"></i>Itens da Compra (Produtos) <span class="text-danger">*</span></h5>
+                        <p class="text-muted small mb-0">Adicione os produtos comprados para alimentar o estoque e compor o valor da compra.</p>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-semibold" id="badgeTotalItens">
+                        0 item(ns) adicionado(s)
+                    </span>
+                </div>
+
+                <!-- Painel de Adição de Item -->
+                <div class="card border rounded-3 p-3 mb-3 bg-light-subtle shadow-sm">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small mb-1">Produto <span class="text-danger">*</span></label>
+                            <div class="input-group input-group-sm flex-nowrap">
+                                <select id="selProduto" class="form-select form-select-sm bg-white">
+                                    <option value="">Selecione um produto...</option>
+                                    @if (ViewBag.Produtos != null)
+                                    {
+                                        foreach (var prod in (IEnumerable<HotelSistema.Model.Entities.Produto>)ViewBag.Produtos)
+                                        {
+                                            var sigla = prod.UnidadeMedida?.Sigla ?? prod.Unidade ?? "UN";
+                                            var preco = (prod.PrecoCompra ?? 0).ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+                                            <option value="@prod.Id" 
+                                                    data-descricao="@prod.Descricao" 
+                                                    data-unidade="@sigla" 
+                                                    data-preco="@preco">
+                                                @prod.Id - @prod.Descricao (@sigla)
+                                            </option>
+                                        }
+                                    }
+                                </select>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="btnAbrirModalPesquisaProduto" title="Pesquisar Produto" data-bs-toggle="modal" data-bs-target="#modalPesquisarProduto">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="col-md-1">
+                            <label class="form-label fw-semibold small mb-1">UN</label>
+                            <input type="text" id="txtUnidade" class="form-control form-control-sm bg-light text-center" readonly value="-" />
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold small mb-1">Quantidade <span class="text-danger">*</span></label>
+                            <input type="number" id="txtQtd" class="form-control form-control-sm bg-white text-end" min="0.001" step="0.001" value="1" />
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold small mb-1">Preço Unit. (R$) <span class="text-danger">*</span></label>
+                            <input type="number" id="txtPrecoUnit" class="form-control form-control-sm bg-white text-end" min="0" step="0.01" value="0.00" />
+                        </div>
+
+                        <div class="col-md-1">
+                            <label class="form-label fw-semibold small mb-1">Desc. (R$)</label>
+                            <input type="number" id="txtDescontoItem" class="form-control form-control-sm bg-white text-end" min="0" step="0.01" value="0.00" />
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold small mb-1">Subtotal (R$)</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="txtSubtotalItem" class="form-control form-control-sm bg-light text-end fw-bold text-success" readonly value="0,00" />
+                                <button type="button" id="btnAdicionarItem" class="btn btn-sm btn-primary d-inline-flex align-items-center" title="Adicionar produto">
+                                    <i class="bi bi-plus-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabela com os Itens Adicionados -->
+                <div class="table-responsive border rounded-3 mb-3">
+                    <table class="table table-hover table-striped align-middle mb-0" id="tabelaItens">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 70px;" class="text-center">Ação</th>
+                                <th style="width: 80px;">Cód.</th>
+                                <th>Produto</th>
+                                <th style="width: 80px;" class="text-center">UN</th>
+                                <th style="width: 110px;" class="text-end">Quantidade</th>
+                                <th style="width: 140px;" class="text-end">Preço Unit.</th>
+                                <th style="width: 120px;" class="text-end">Desconto</th>
+                                <th style="width: 140px;" class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoTabelaItens">
+                            <tr id="linhaVazia">
+                                <td colspan="8" class="text-center py-4 text-muted">
+                                    <i class="bi bi-cart-x fs-3 d-block mb-1 text-secondary"></i>
+                                    Nenhum produto adicionado ainda.<br />
+                                    <small>Selecione um produto acima, informe quantidade e preço, e clique em <strong>+</strong>.</small>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <hr class="my-4 text-muted" />
+
+            <!-- ========================================== -->
+            <!-- 3. DESPESAS E DESCONTOS (SEM IMPOSTOS)    -->
+            <!-- ========================================== -->
+            <div class="mb-3">
+                <h5 class="fw-bold mb-2"><i class="bi bi-cash-stack me-2 text-primary"></i>Valores adicionais & Despesas</h5>
+
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <label asp-for="ValorFrete" class="form-label fw-semibold small mb-1">Frete</label>
+                        <input asp-for="ValorFrete" id="inpFrete" class="form-control form-control-sm bg-light text-end" type="number" step="0.01" placeholder="0,00" />
+                        <span asp-validation-for="ValorFrete" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="ValorSeguro" class="form-label fw-semibold small mb-1">Seguro</label>
+                        <input asp-for="ValorSeguro" id="inpSeguro" class="form-control form-control-sm bg-light text-end" type="number" step="0.01" placeholder="0,00" />
+                        <span asp-validation-for="ValorSeguro" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="ValorDesconto" class="form-label fw-semibold small mb-1">Desconto da Nota</label>
+                        <input asp-for="ValorDesconto" id="inpDescontoGeral" class="form-control form-control-sm bg-light text-end" type="number" step="0.01" placeholder="0,00" />
+                        <span asp-validation-for="ValorDesconto" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="OutrasDespAcessorias" class="form-label fw-semibold small mb-1">Outras despesas</label>
+                        <input asp-for="OutrasDespAcessorias" id="inpOutras" class="form-control form-control-sm bg-light text-end" type="number" step="0.01" placeholder="0,00" />
+                        <span asp-validation-for="OutrasDespAcessorias" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 4. RESUMO DOS TOTAIS DA COMPRA            -->
+            <!-- ========================================== -->
+            <div class="card bg-light border-0 rounded-4 p-3 mb-3 shadow-sm">
+                <div class="row align-items-center">
+                    <div class="col-md-7">
+                        <div class="row text-center text-md-start g-2">
+                            <div class="col-6 col-sm-3">
+                                <span class="text-muted small d-block">Subtotal Produtos</span>
+                                <strong class="fs-6" id="resumoProdutos">R$ 0,00</strong>
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <span class="text-muted small d-block">(+) Frete / Seguro</span>
+                                <strong class="fs-6" id="resumoFreteSeguro">R$ 0,00</strong>
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <span class="text-muted small d-block">(+) Outras Desp.</span>
+                                <strong class="fs-6" id="resumoOutras">R$ 0,00</strong>
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <span class="text-muted small d-block">(-) Desconto Nota</span>
+                                <strong class="fs-6 text-danger" id="resumoDesconto">R$ 0,00</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-5 text-center text-md-end mt-3 mt-md-0 border-start ps-md-4">
+                        <span class="text-muted small d-block text-uppercase fw-semibold">Valor Total da Compra (NF-e)</span>
+                        <span class="fs-3 fw-bold text-success" id="resumoTotalGeral">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-3 text-muted" />
+
+            <!-- ========================================== -->
+            <!-- 5. TRANSPORTE E VOLUMES                   -->
+            <!-- ========================================== -->
+            <div class="mb-3">
+                <h5 class="fw-bold mb-2"><i class="bi bi-truck me-2 text-primary"></i>Transporte e volumes</h5>
+
+                <!-- Linha 1: Transportador, Frete por conta, Veículo -->
+                <div class="row g-2 mb-2">
+                    <div class="col-md-4">
+                        <label asp-for="TranspCodigo" class="form-label fw-semibold small mb-1">Transportador</label>
+                        <select asp-for="TranspCodigo" asp-items="ViewBag.Transportadoras" class="form-select form-select-sm bg-light">
+                            <option value="">Sem transportador</option>
+                        </select>
+                        <span asp-validation-for="TranspCodigo" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="FreteConta" class="form-label fw-semibold small mb-1">Frete por conta</label>
+                        <select asp-for="FreteConta" asp-items="ViewBag.FreteContaTipos" class="form-select form-select-sm bg-light">
+                            <option value="">Selecione...</option>
+                        </select>
+                        <span asp-validation-for="FreteConta" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="IdVeiculo" class="form-label fw-semibold small mb-1">Veículo</label>
+                        <select asp-for="IdVeiculo" asp-items="ViewBag.Veiculos" class="form-select form-select-sm bg-light">
+                            <option value="">Sem veículo</option>
+                        </select>
+                        <span asp-validation-for="IdVeiculo" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <!-- Linha 2: Quantidade de volumes, Espécie, Marca, Numeração, Peso bruto, Peso líquido -->
+                <div class="row g-2">
+                    <div class="col-md-2">
+                        <label asp-for="QuantidadeVolumes" class="form-label fw-semibold small mb-1">Qtd. volumes</label>
+                        <input asp-for="QuantidadeVolumes" class="form-control form-control-sm bg-light" type="number" min="0" />
+                        <span asp-validation-for="QuantidadeVolumes" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label asp-for="Especie" class="form-label fw-semibold small mb-1">Espécie</label>
+                        <input asp-for="Especie" class="form-control form-control-sm bg-light" placeholder="Ex: Caixas, Fardos" />
+                        <span asp-validation-for="Especie" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label asp-for="Marca" class="form-label fw-semibold small mb-1">Marca</label>
+                        <input asp-for="Marca" class="form-control form-control-sm bg-light" />
+                        <span asp-validation-for="Marca" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label asp-for="Numeracao" class="form-label fw-semibold small mb-1">Numeração</label>
+                        <input asp-for="Numeracao" class="form-control form-control-sm bg-light" />
+                        <span asp-validation-for="Numeracao" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label asp-for="PesoBruto" class="form-label fw-semibold small mb-1">Peso bruto (kg)</label>
+                        <input asp-for="PesoBruto" class="form-control form-control-sm bg-light" type="number" step="0.001" placeholder="0,000" />
+                        <span asp-validation-for="PesoBruto" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label asp-for="PesoLiquido" class="form-label fw-semibold small mb-1">Peso líquido (kg)</label>
+                        <input asp-for="PesoLiquido" class="form-control form-control-sm bg-light" type="number" step="0.001" placeholder="0,000" />
+                        <span asp-validation-for="PesoLiquido" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- ========================================== -->
+            <!-- BOTÕES DE AÇÃO                             -->
+            <!-- ========================================== -->
+            <div class="d-flex justify-content-end align-items-center gap-3 pt-4 border-top mt-4">
+                <a asp-action="Index" class="btn btn-link text-muted text-decoration-none px-3">
+                    Cancelar
+                </a>
+                <button type="submit" id="btnSalvarCompra" class="btn btn-success px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center gap-2" style="background-color: #2e7d32; border-color: #2e7d32;">
+                    <i class="bi bi-save"></i>Salvar Compra
+                </button>
+            </div>
+
+        </div>
+    </div>
+</form>
+
+<!-- ========================================== -->
+<!-- MODAL: CADASTRAR NOVO FORNECEDOR           -->
+<!-- ========================================== -->
+<div class="modal fade" id="modalNovoFornecedor" tabindex="-1" aria-labelledby="modalNovoFornecedorLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="modalNovoFornecedorLabel">
+                    <i class="bi bi-building-add me-2"></i>Cadastrar Novo Fornecedor
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="modalFornecedorErro" class="alert alert-danger d-none py-2" role="alert"></div>
+
+                <!-- 1. DADOS PRINCIPAIS -->
+                <div class="d-flex align-items-center gap-2 mb-3 text-secondary border-bottom pb-2">
+                    <i class="bi bi-card-text fs-5"></i>
+                    <span class="text-uppercase fw-bold small" style="letter-spacing: 0.5px;">Dados Principais</span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-8">
+                        <label for="modalFornRazaoSocial" class="form-label fw-semibold small mb-1">Razão Social / Nome <span class="text-danger">*</span></label>
+                        <input type="text" id="modalFornRazaoSocial" class="form-control form-control-sm bg-light" placeholder="Ex: Distribuidora Silva Ltda" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="modalFornTipoPessoa" class="form-label fw-semibold small mb-1">Tipo de Pessoa <span class="text-danger">*</span></label>
+                        <select id="modalFornTipoPessoa" class="form-select form-select-sm bg-light">
+                            <option value="Jurídica" selected>Pessoa Jurídica</option>
+                            <option value="Física">Pessoa Física</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <label for="modalFornNomeFantasia" class="form-label fw-semibold small mb-1">Nome Fantasia</label>
+                        <input type="text" id="modalFornNomeFantasia" class="form-control form-control-sm bg-light" placeholder="Ex: Distribuidora Silva" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="modalFornCnpj" class="form-label fw-semibold small mb-1" id="lblModalFornCnpj">CNPJ</label>
+                        <input type="text" id="modalFornCnpj" class="form-control form-control-sm bg-light" placeholder="00.000.000/0000-00" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="modalFornInscricaoEstadual" class="form-label fw-semibold small mb-1" id="lblModalFornIe">Insc. Estadual</label>
+                        <input type="text" id="modalFornInscricaoEstadual" class="form-control form-control-sm bg-light" placeholder="Ex: 123456789" />
+                    </div>
+                </div>
+
+                <!-- 2. CONTATO -->
+                <div class="d-flex align-items-center gap-2 mb-3 mt-4 text-secondary border-bottom pb-2">
+                    <i class="bi bi-telephone fs-5"></i>
+                    <span class="text-uppercase fw-bold small" style="letter-spacing: 0.5px;">Contato</span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <label for="modalFornTelefone" class="form-label fw-semibold small mb-1">Telefone</label>
+                        <input type="text" id="modalFornTelefone" class="form-control form-control-sm bg-light" placeholder="(00) 0000-0000" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="modalFornEmail" class="form-label fw-semibold small mb-1">E-mail</label>
+                        <input type="email" id="modalFornEmail" class="form-control form-control-sm bg-light" placeholder="contato@empresa.com" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="modalFornSite" class="form-label fw-semibold small mb-1">Site</label>
+                        <input type="text" id="modalFornSite" class="form-control form-control-sm bg-light" placeholder="https://www.empresa.com" />
+                    </div>
+                </div>
+
+                <!-- 3. ENDEREÇO -->
+                <div class="d-flex align-items-center gap-2 mb-3 mt-4 text-secondary border-bottom pb-2">
+                    <i class="bi bi-geo-alt fs-5"></i>
+                    <span class="text-uppercase fw-bold small" style="letter-spacing: 0.5px;">Endereço</span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-3">
+                        <label for="modalFornCep" class="form-label fw-semibold small mb-1">CEP</label>
+                        <input type="text" id="modalFornCep" class="form-control form-control-sm bg-light" placeholder="00000-000" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="modalFornEndereco" class="form-label fw-semibold small mb-1">Logradouro / Endereço</label>
+                        <input type="text" id="modalFornEndereco" class="form-control form-control-sm bg-light" placeholder="Rua, Av..." />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="modalFornNumero" class="form-label fw-semibold small mb-1">Número</label>
+                        <input type="text" id="modalFornNumero" class="form-control form-control-sm bg-light" placeholder="123" />
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <label for="modalFornComplemento" class="form-label fw-semibold small mb-1">Complemento</label>
+                        <input type="text" id="modalFornComplemento" class="form-control form-control-sm bg-light" placeholder="Sala, Galpão..." />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="modalFornBairro" class="form-label fw-semibold small mb-1">Bairro</label>
+                        <input type="text" id="modalFornBairro" class="form-control form-control-sm bg-light" placeholder="Bairro" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="modalFornIdCidade" class="form-label fw-semibold small mb-1">Cidade</label>
+                        <select id="modalFornIdCidade" class="form-select form-select-sm bg-light" asp-items="ViewBag.Cidades">
+                            <option value="">Selecione uma cidade...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 4. COMERCIAL -->
+                <div class="d-flex align-items-center gap-2 mb-3 mt-4 text-secondary border-bottom pb-2">
+                    <i class="bi bi-wallet2 fs-5"></i>
+                    <span class="text-uppercase fw-bold small" style="letter-spacing: 0.5px;">Comercial</span>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label for="modalFornIdCondPagamento" class="form-label fw-semibold small mb-1">Condição de Pagamento Padrão</label>
+                        <select id="modalFornIdCondPagamento" class="form-select form-select-sm bg-light" asp-items="ViewBag.CondicoesPagamento">
+                            <option value="">Selecione uma condição...</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="modalFornLimiteCredito" class="form-label fw-semibold small mb-1">Limite de Crédito (R$)</label>
+                        <input type="number" id="modalFornLimiteCredito" class="form-control form-control-sm bg-light" step="0.01" placeholder="0,00" />
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary btn-sm px-4" id="btnSalvarFornecedorModal">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="spinnerFornecedor" role="status"></span>
+                    <i class="bi bi-check-circle me-1"></i>Salvar Fornecedor
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: PESQUISAR PRODUTO                   -->
+<!-- ========================================== -->
+<div class="modal fade" id="modalPesquisarProduto" tabindex="-1" aria-labelledby="modalPesquisarProdutoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="modalPesquisarProdutoLabel">
+                    <i class="bi bi-search me-2"></i>Pesquisar Produto
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="input-group input-group-sm mb-3 shadow-sm">
+                    <span class="input-group-text bg-white border-end-0 text-muted">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" id="txtPesquisaProdutoModal" class="form-control form-control-sm border-start-0" placeholder="Digite o código, descrição ou unidade do produto..." autocomplete="off" />
+                    <button type="button" class="btn btn-outline-secondary" id="btnLimparPesquisaProduto" title="Limpar busca">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+
+                <div class="table-responsive border rounded-3" style="max-height: 380px;">
+                    <table class="table table-hover align-middle mb-0" id="tabelaPesquisaProdutos">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th style="width: 80px;">Cód.</th>
+                                <th>Descrição do Produto</th>
+                                <th style="width: 80px;" class="text-center">UN</th>
+                                <th style="width: 110px;" class="text-end">Estoque</th>
+                                <th style="width: 130px;" class="text-end">Preço Compra</th>
+                                <th style="width: 120px;" class="text-center">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoPesquisaProdutos">
+                            @if (ViewBag.Produtos != null)
+                            {
+                                foreach (var prod in (IEnumerable<HotelSistema.Model.Entities.Produto>)ViewBag.Produtos)
+                                {
+                                    var sigla = prod.UnidadeMedida?.Sigla ?? prod.Unidade ?? "UN";
+                                    var textoBusca = $"{prod.Id} {prod.Descricao} {prod.CodigoBarras} {sigla}".ToLowerInvariant();
+                                    <tr class="linha-produto-modal" data-busca="@textoBusca" style="cursor: pointer;" onclick="selecionarProdutoModal(@prod.Id)">
+                                        <td class="fw-bold text-muted">#@prod.Id</td>
+                                        <td class="fw-semibold text-dark">@prod.Descricao</td>
+                                        <td class="text-center"><span class="badge bg-light text-secondary border">@sigla</span></td>
+                                        <td class="text-end">@((prod.Saldo ?? 0).ToString("N2"))</td>
+                                        <td class="text-end fw-semibold text-success">R$ @((prod.PrecoCompra ?? 0).ToString("N2"))</td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-sm btn-primary px-3" onclick="event.stopPropagation(); selecionarProdutoModal(@prod.Id);">
+                                                <i class="bi bi-check2 me-1"></i>Selecionar
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            <tr id="linhaSemProdutoModal" class="d-none">
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    <i class="bi bi-inbox fs-3 d-block mb-1"></i>
+                                    Nenhum produto encontrado para a pesquisa informada.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script>
+        // Array de itens na memória
+        let itens = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Itens ?? new List<HotelSistema.Web.Models.CompraItemViewModel>()));
+
+        const selProduto = document.getElementById('selProduto');
+        const txtUnidade = document.getElementById('txtUnidade');
+        const txtQtd = document.getElementById('txtQtd');
+        const txtPrecoUnit = document.getElementById('txtPrecoUnit');
+        const txtDescontoItem = document.getElementById('txtDescontoItem');
+        const txtSubtotalItem = document.getElementById('txtSubtotalItem');
+        const btnAdicionarItem = document.getElementById('btnAdicionarItem');
+        const corpoTabelaItens = document.getElementById('corpoTabelaItens');
+        const badgeTotalItens = document.getElementById('badgeTotalItens');
+
+        const inpFrete = document.getElementById('inpFrete');
+        const inpSeguro = document.getElementById('inpSeguro');
+        const inpDescontoGeral = document.getElementById('inpDescontoGeral');
+        const inpOutras = document.getElementById('inpOutras');
+
+        const resumoProdutos = document.getElementById('resumoProdutos');
+        const resumoFreteSeguro = document.getElementById('resumoFreteSeguro');
+        const resumoOutras = document.getElementById('resumoOutras');
+        const resumoDesconto = document.getElementById('resumoDesconto');
+        const resumoTotalGeral = document.getElementById('resumoTotalGeral');
+        const formCompra = document.getElementById('formCompra');
+
+        function formatarMoeda(valor) {
+            return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function calcularSubtotalLinha() {
+            const qtd = parseFloat(txtQtd.value) || 0;
+            const preco = parseFloat(txtPrecoUnit.value) || 0;
+            const desc = parseFloat(txtDescontoItem.value) || 0;
+            const subtotal = Math.max(0, (qtd * preco) - desc);
+            txtSubtotalItem.value = subtotal.toFixed(2).replace('.', ',');
+        }
+
+        // Quando muda o produto selecionado
+        selProduto.addEventListener('change', function () {
+            const selectedOpt = selProduto.options[selProduto.selectedIndex];
+            if (selectedOpt && selectedOpt.value) {
+                txtUnidade.value = selectedOpt.getAttribute('data-unidade') || 'UN';
+                txtPrecoUnit.value = parseFloat(selectedOpt.getAttribute('data-preco') || 0).toFixed(2);
+                txtQtd.value = '1';
+                txtDescontoItem.value = '0.00';
+            } else {
+                txtUnidade.value = '-';
+                txtPrecoUnit.value = '0.00';
+                txtQtd.value = '1';
+                txtDescontoItem.value = '0.00';
+            }
+            calcularSubtotalLinha();
+        });
+
+        txtQtd.addEventListener('input', calcularSubtotalLinha);
+        txtPrecoUnit.addEventListener('input', calcularSubtotalLinha);
+        txtDescontoItem.addEventListener('input', calcularSubtotalLinha);
+
+        // Adicionar Item
+        btnAdicionarItem.addEventListener('click', function () {
+            const prodCodigo = parseInt(selProduto.value);
+            if (!prodCodigo || isNaN(prodCodigo)) {
+                alert('Por favor, selecione um produto.');
+                selProduto.focus();
+                return;
+            }
+
+            const qtd = parseFloat(txtQtd.value);
+            if (!qtd || qtd <= 0) {
+                alert('Informe uma quantidade válida maior que zero.');
+                txtQtd.focus();
+                return;
+            }
+
+            const precoUnit = parseFloat(txtPrecoUnit.value);
+            if (isNaN(precoUnit) || precoUnit < 0) {
+                alert('Informe um preço unitário válido.');
+                txtPrecoUnit.focus();
+                return;
+            }
+
+            const desc = parseFloat(txtDescontoItem.value) || 0;
+            const opt = selProduto.options[selProduto.selectedIndex];
+            const descricao = opt.getAttribute('data-descricao') || '';
+            const unidade = opt.getAttribute('data-unidade') || 'UN';
+
+            // Verifica se produto já foi adicionado
+            const indexExistente = itens.findIndex(i => i.ProdCodigo === prodCodigo);
+            if (indexExistente >= 0) {
+                if (confirm(`O produto "${descricao}" já foi adicionado. Deseja somar a quantidade?`)) {
+                    itens[indexExistente].Quantidade = parseFloat(itens[indexExistente].Quantidade) + qtd;
+                    itens[indexExistente].ValorUnitario = precoUnit;
+                    itens[indexExistente].ValorDesconto = parseFloat(itens[indexExistente].ValorDesconto || 0) + desc;
+                } else {
+                    return;
+                }
+            } else {
+                itens.push({
+                    ProdCodigo: prodCodigo,
+                    DescricaoProduto: descricao,
+                    SiglaUnidade: unidade,
+                    Quantidade: qtd,
+                    ValorUnitario: precoUnit,
+                    ValorDesconto: desc
+                });
+            }
+
+            // Limpa campos
+            selProduto.value = '';
+            txtUnidade.value = '-';
+            txtQtd.value = '1';
+            txtPrecoUnit.value = '0.00';
+            txtDescontoItem.value = '0.00';
+            calcularSubtotalLinha();
+
+            atualizarTabela();
+        });
+
+        function removerItem(index) {
+            itens.splice(index, 1);
+            atualizarTabela();
+        }
+
+        function atualizarTabela() {
+            corpoTabelaItens.innerHTML = '';
+
+            if (itens.length === 0) {
+                corpoTabelaItens.innerHTML = `
+                    <tr id="linhaVazia">
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            <i class="bi bi-cart-x fs-3 d-block mb-1 text-secondary"></i>
+                            Nenhum produto adicionado ainda.<br />
+                            <small>Selecione um produto acima, informe quantidade e preço, e clique em <strong>+</strong>.</small>
+                        </td>
+                    </tr>
+                `;
+                badgeTotalItens.textContent = '0 item(ns) adicionado(s)';
+                badgeTotalItens.className = 'badge bg-secondary-subtle text-secondary border px-3 py-2 rounded-pill fw-semibold';
+            } else {
+                badgeTotalItens.textContent = `${itens.length} item(ns) adicionado(s)`;
+                badgeTotalItens.className = 'badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-semibold';
+
+                itens.forEach((item, index) => {
+                    const subtotal = Math.max(0, (item.Quantidade * item.ValorUnitario) - (item.ValorDesconto || 0));
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removerItem(${index})" title="Remover item">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                            <!-- Hidden inputs para model binding ASP.NET Core -->
+                            <input type="hidden" name="Itens[${index}].ProdCodigo" value="${item.ProdCodigo}" />
+                            <input type="hidden" name="Itens[${index}].DescricaoProduto" value="${item.DescricaoProduto}" />
+                            <input type="hidden" name="Itens[${index}].SiglaUnidade" value="${item.SiglaUnidade}" />
+                            <input type="hidden" name="Itens[${index}].Quantidade" value="${item.Quantidade}" />
+                            <input type="hidden" name="Itens[${index}].ValorUnitario" value="${item.ValorUnitario}" />
+                            <input type="hidden" name="Itens[${index}].ValorDesconto" value="${item.ValorDesconto || 0}" />
+                        </td>
+                        <td class="fw-bold text-muted">${item.ProdCodigo}</td>
+                        <td class="fw-semibold text-dark">${item.DescricaoProduto}</td>
+                        <td class="text-center"><span class="badge bg-light text-secondary border">${item.SiglaUnidade}</span></td>
+                        <td class="text-end fw-semibold">${Number(item.Quantidade).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 3 })}</td>
+                        <td class="text-end">${formatarMoeda(item.ValorUnitario)}</td>
+                        <td class="text-end text-muted">${formatarMoeda(item.ValorDesconto || 0)}</td>
+                        <td class="text-end fw-bold text-success">${formatarMoeda(subtotal)}</td>
+                    `;
+                    corpoTabelaItens.appendChild(tr);
+                });
+            }
+
+            atualizarTotaisGerais();
+        }
+
+        function atualizarTotaisGerais() {
+            let totalProdutos = 0;
+            itens.forEach(item => {
+                totalProdutos += Math.max(0, (item.Quantidade * item.ValorUnitario) - (item.ValorDesconto || 0));
+            });
+
+            const frete = parseFloat(inpFrete?.value) || 0;
+            const seguro = parseFloat(inpSeguro?.value) || 0;
+            const outras = parseFloat(inpOutras?.value) || 0;
+            const desconto = parseFloat(inpDescontoGeral?.value) || 0;
+
+            const totalNota = Math.max(0, totalProdutos + frete + seguro + outras - desconto);
+
+            resumoProdutos.textContent = formatarMoeda(totalProdutos);
+            resumoFreteSeguro.textContent = formatarMoeda(frete + seguro);
+            resumoOutras.textContent = formatarMoeda(outras);
+            resumoDesconto.textContent = formatarMoeda(desconto);
+            resumoTotalGeral.textContent = formatarMoeda(totalNota);
+        }
+
+        [inpFrete, inpSeguro, inpDescontoGeral, inpOutras].forEach(inp => {
+            if (inp) inp.addEventListener('input', atualizarTotaisGerais);
+        });
+
+        // ==========================================
+        // VERIFICAÇÃO DE NF-e JÁ LANÇADA
+        // ==========================================
+        const notasLancadas = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.NotasLancadas ?? new List<object>()));
+        const inpNumeroNfe = document.getElementById('Numero');
+        const avisoNfeDuplicada = document.getElementById('avisoNfeDuplicada');
+        const textoAvisoNfeDuplicada = document.getElementById('textoAvisoNfeDuplicada');
+        const btnSalvarCompra = document.getElementById('btnSalvarCompra');
+        let nfeDuplicada = false;
+        let timeoutVerificacaoNfe = null;
+
+        const inpDataEmissao = document.getElementById('DataEmissao');
+        const avisoDataEmissao = document.getElementById('avisoDataEmissao');
+        const textoAvisoDataEmissao = document.getElementById('textoAvisoDataEmissao');
+
+        const inpDataEntrada = document.getElementById('DataEntrada');
+        const avisoDataEntrada = document.getElementById('avisoDataEntrada');
+        const textoAvisoDataEntrada = document.getElementById('textoAvisoDataEntrada');
+
+        let datasInvalidas = false;
+        const dataHojeIso = '@DateTime.Today.ToString("yyyy-MM-dd")';
+
+        function atualizarEstadoBotaoSalvar() {
+            if (btnSalvarCompra) {
+                btnSalvarCompra.disabled = nfeDuplicada || datasInvalidas;
+            }
+        }
+
+        function aplicarEstadoNfeDuplicada(duplicada, mensagem) {
+            nfeDuplicada = duplicada;
+            if (duplicada) {
+                if (inpNumeroNfe) inpNumeroNfe.classList.add('is-invalid');
+                if (textoAvisoNfeDuplicada) textoAvisoNfeDuplicada.textContent = mensagem || 'Atenção: Esta NF-e já foi lançada no sistema.';
+                if (avisoNfeDuplicada) avisoNfeDuplicada.classList.remove('d-none');
+            } else {
+                if (inpNumeroNfe) inpNumeroNfe.classList.remove('is-invalid');
+                if (avisoNfeDuplicada) avisoNfeDuplicada.classList.add('d-none');
+            }
+            atualizarEstadoBotaoSalvar();
+        }
+
+        function validarDatas() {
+            let erroEmissao = '';
+            let erroEntrada = '';
+
+            const valEmissao = inpDataEmissao?.value || '';
+            const valEntrada = inpDataEntrada?.value || '';
+
+            if (inpDataEntrada) {
+                if (valEmissao) {
+                    inpDataEntrada.min = valEmissao;
+                } else {
+                    inpDataEntrada.removeAttribute('min');
+                }
+            }
+
+            if (valEmissao && valEmissao > dataHojeIso) {
+                erroEmissao = 'A data de emissão não pode ser maior que a data atual.';
+            }
+
+            if (valEntrada) {
+                if (valEmissao && valEntrada < valEmissao) {
+                    erroEntrada = 'A data de entrada (chegada) deve ser maior ou igual à data de emissão.';
+                } else if (valEntrada > dataHojeIso) {
+                    erroEntrada = 'A data de entrada (chegada) não pode ser maior que a data atual.';
+                }
+            }
+
+            if (erroEmissao) {
+                inpDataEmissao?.classList.add('is-invalid');
+                if (textoAvisoDataEmissao) textoAvisoDataEmissao.textContent = erroEmissao;
+                avisoDataEmissao?.classList.remove('d-none');
+            } else {
+                inpDataEmissao?.classList.remove('is-invalid');
+                avisoDataEmissao?.classList.add('d-none');
+            }
+
+            if (erroEntrada) {
+                inpDataEntrada?.classList.add('is-invalid');
+                if (textoAvisoDataEntrada) textoAvisoDataEntrada.textContent = erroEntrada;
+                avisoDataEntrada?.classList.remove('d-none');
+            } else {
+                inpDataEntrada?.classList.remove('is-invalid');
+                avisoDataEntrada?.classList.add('d-none');
+            }
+
+            datasInvalidas = !!(erroEmissao || erroEntrada);
+            atualizarEstadoBotaoSalvar();
+            return !datasInvalidas;
+        }
+
+        if (inpDataEmissao) {
+            inpDataEmissao.addEventListener('input', validarDatas);
+            inpDataEmissao.addEventListener('change', validarDatas);
+            inpDataEmissao.addEventListener('blur', validarDatas);
+        }
+
+        if (inpDataEntrada) {
+            inpDataEntrada.addEventListener('input', validarDatas);
+            inpDataEntrada.addEventListener('change', validarDatas);
+            inpDataEntrada.addEventListener('blur', validarDatas);
+        }
+
+        validarDatas();
+
+        function verificarNumeroNfe() {
+            if (!inpNumeroNfe) return;
+            const num = parseInt(inpNumeroNfe.value);
+            if (!num || num <= 0) {
+                aplicarEstadoNfeDuplicada(false);
+                return;
+            }
+
+            // 1. Verificação instantânea na lista local carregada
+            const encontradaLocal = notasLancadas.find(n => Number(n.numero) === num);
+            if (encontradaLocal) {
+                aplicarEstadoNfeDuplicada(true, `Atenção: A NF-e Nº ${num} já foi lançada no sistema (${encontradaLocal.fornecedor}).`);
+                return;
+            }
+
+            // 2. Verificação via servidor (AJAX) para garantir dados atualizados
+            clearTimeout(timeoutVerificacaoNfe);
+            timeoutVerificacaoNfe = setTimeout(() => {
+                fetch(`@Url.Action("VerificarNumeroNfe", "Compras")?numero=${encodeURIComponent(num)}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (parseInt(inpNumeroNfe.value) === num) {
+                            aplicarEstadoNfeDuplicada(!!data.existe, data.mensagem);
+                        }
+                    })
+                    .catch(() => {});
+            }, 200);
+        }
+
+        if (inpNumeroNfe) {
+            inpNumeroNfe.addEventListener('input', verificarNumeroNfe);
+            inpNumeroNfe.addEventListener('change', verificarNumeroNfe);
+            inpNumeroNfe.addEventListener('blur', verificarNumeroNfe);
+            verificarNumeroNfe();
+        }
+
+        // Validação no submit do formulário
+        formCompra.addEventListener('submit', function (e) {
+            if (nfeDuplicada) {
+                e.preventDefault();
+                alert(textoAvisoNfeDuplicada?.textContent || 'Atenção: Esta NF-e já foi lançada no sistema e não pode ser cadastrada novamente.');
+                if (inpNumeroNfe) inpNumeroNfe.focus();
+                return;
+            }
+
+            if (!validarDatas()) {
+                e.preventDefault();
+                const msgErroData = textoAvisoDataEmissao?.textContent || textoAvisoDataEntrada?.textContent || 'Verifique as datas de emissão e entrada.';
+                alert('Atenção: ' + msgErroData);
+                if (inpDataEmissao?.classList.contains('is-invalid')) inpDataEmissao.focus();
+                else if (inpDataEntrada?.classList.contains('is-invalid')) inpDataEntrada.focus();
+                return;
+            }
+
+            if (itens.length === 0) {
+                e.preventDefault();
+                alert('Atenção: Adicione pelo menos um produto à compra antes de salvar.');
+                selProduto.focus();
+            }
+        });
+
+        // Inicialização inicial caso venha da edição ou postback
+        atualizarTabela();
+        calcularSubtotalLinha();
+
+        // ==========================================
+        // MODAL NOVO FORNECEDOR: LÓGICA JS
+        // ==========================================
+        const modalFornTipoPessoa = document.getElementById('modalFornTipoPessoa');
+        const lblModalFornCnpj = document.getElementById('lblModalFornCnpj');
+        const modalFornCnpj = document.getElementById('modalFornCnpj');
+        const lblModalFornIe = document.getElementById('lblModalFornIe');
+        const modalFornInscricaoEstadual = document.getElementById('modalFornInscricaoEstadual');
+
+        if (modalFornTipoPessoa) {
+            modalFornTipoPessoa.addEventListener('change', function () {
+                if (this.value === 'Física') {
+                    if (lblModalFornCnpj) lblModalFornCnpj.textContent = 'CPF';
+                    if (modalFornCnpj) modalFornCnpj.placeholder = '000.000.000-00';
+                    if (lblModalFornIe) lblModalFornIe.textContent = 'RG';
+                    if (modalFornInscricaoEstadual) modalFornInscricaoEstadual.placeholder = 'Ex: 12.345.678-9';
+                } else {
+                    if (lblModalFornCnpj) lblModalFornCnpj.textContent = 'CNPJ';
+                    if (modalFornCnpj) modalFornCnpj.placeholder = '00.000.000/0000-00';
+                    if (lblModalFornIe) lblModalFornIe.textContent = 'Insc. Estadual';
+                    if (modalFornInscricaoEstadual) modalFornInscricaoEstadual.placeholder = 'Ex: 123456789';
+                }
+            });
+        }
+
+        const btnSalvarFornecedorModal = document.getElementById('btnSalvarFornecedorModal');
+        const modalFornecedorErro = document.getElementById('modalFornecedorErro');
+        const spinnerFornecedor = document.getElementById('spinnerFornecedor');
+
+        if (btnSalvarFornecedorModal) {
+            btnSalvarFornecedorModal.addEventListener('click', function () {
+                const txtRazaoSocial = document.getElementById('modalFornRazaoSocial');
+                const razaoSocial = txtRazaoSocial ? txtRazaoSocial.value.trim() : '';
+                if (!razaoSocial) {
+                    modalFornecedorErro.textContent = 'Por favor, informe a Razão Social / Nome do fornecedor.';
+                    modalFornecedorErro.classList.remove('d-none');
+                    if (txtRazaoSocial) txtRazaoSocial.focus();
+                    return;
+                }
+
+                modalFornecedorErro.classList.add('d-none');
+                if (spinnerFornecedor) spinnerFornecedor.classList.remove('d-none');
+                btnSalvarFornecedorModal.disabled = true;
+
+                const payload = {
+                    RazaoSocial: razaoSocial,
+                    NomeFantasia: document.getElementById('modalFornNomeFantasia')?.value?.trim() || '',
+                    TipoPessoa: document.getElementById('modalFornTipoPessoa')?.value || 'Jurídica',
+                    Cnpj: document.getElementById('modalFornCnpj')?.value?.trim() || '',
+                    InscricaoEstadual: document.getElementById('modalFornInscricaoEstadual')?.value?.trim() || '',
+                    Telefone: document.getElementById('modalFornTelefone')?.value?.trim() || '',
+                    Email: document.getElementById('modalFornEmail')?.value?.trim() || '',
+                    Site: document.getElementById('modalFornSite')?.value?.trim() || '',
+                    Cep: document.getElementById('modalFornCep')?.value?.trim() || '',
+                    Endereco: document.getElementById('modalFornEndereco')?.value?.trim() || '',
+                    Numero: document.getElementById('modalFornNumero')?.value?.trim() || '',
+                    Complemento: document.getElementById('modalFornComplemento')?.value?.trim() || '',
+                    Bairro: document.getElementById('modalFornBairro')?.value?.trim() || '',
+                    IdCidade: parseInt(document.getElementById('modalFornIdCidade')?.value) || null,
+                    IdCondPagamento: parseInt(document.getElementById('modalFornIdCondPagamento')?.value) || null,
+                    LimiteCredito: parseFloat(document.getElementById('modalFornLimiteCredito')?.value) || 0
+                };
+
+                fetch('@Url.Action("CriarFornecedorAjax", "Compras")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.sucesso) {
+                        const selectFornecedor = document.getElementById('FornCodigo');
+                        if (selectFornecedor) {
+                            const option = new Option(data.razaoSocial, data.id, true, true);
+                            selectFornecedor.add(option);
+                            selectFornecedor.value = data.id;
+                            selectFornecedor.dispatchEvent(new Event('change'));
+                        }
+
+                        // Se preencheu a condição de pagamento no fornecedor e ela não estiver preenchida na compra, define-a
+                        if (payload.IdCondPagamento) {
+                            const selCond = document.getElementById('IdCondPagamento');
+                            if (selCond && !selCond.value) {
+                                selCond.value = payload.IdCondPagamento;
+                                selCond.dispatchEvent(new Event('change'));
+                            }
+                        }
+
+                        // Limpa os campos do modal
+                        document.getElementById('modalFornRazaoSocial').value = '';
+                        document.getElementById('modalFornNomeFantasia').value = '';
+                        document.getElementById('modalFornCnpj').value = '';
+                        document.getElementById('modalFornInscricaoEstadual').value = '';
+                        document.getElementById('modalFornTelefone').value = '';
+                        document.getElementById('modalFornEmail').value = '';
+                        document.getElementById('modalFornSite').value = '';
+                        document.getElementById('modalFornCep').value = '';
+                        document.getElementById('modalFornEndereco').value = '';
+                        document.getElementById('modalFornNumero').value = '';
+                        document.getElementById('modalFornComplemento').value = '';
+                        document.getElementById('modalFornBairro').value = '';
+                        document.getElementById('modalFornIdCidade').value = '';
+                        document.getElementById('modalFornIdCondPagamento').value = '';
+                        document.getElementById('modalFornLimiteCredito').value = '';
+
+                        // Fecha o modal
+                        const modalEl = document.getElementById('modalNovoFornecedor');
+                        const modalInstance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+                        modalInstance.hide();
+                    } else {
+                        modalFornecedorErro.textContent = data.mensagem || 'Erro ao cadastrar fornecedor.';
+                        modalFornecedorErro.classList.remove('d-none');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    modalFornecedorErro.textContent = 'Erro ao processar a requisição no servidor.';
+                    modalFornecedorErro.classList.remove('d-none');
+                })
+                .finally(() => {
+                    if (spinnerFornecedor) spinnerFornecedor.classList.add('d-none');
+                    btnSalvarFornecedorModal.disabled = false;
+                });
+            });
+        }
+
+        // ==========================================
+        // MODAL PESQUISAR PRODUTO: LÓGICA JS
+        // ==========================================
+        const modalPesquisarProdutoEl = document.getElementById('modalPesquisarProduto');
+        const txtPesquisaProdutoModal = document.getElementById('txtPesquisaProdutoModal');
+        const btnLimparPesquisaProduto = document.getElementById('btnLimparPesquisaProduto');
+        const linhasProdutoModal = document.querySelectorAll('.linha-produto-modal');
+        const linhaSemProdutoModal = document.getElementById('linhaSemProdutoModal');
+
+        function filtrarProdutosModal() {
+            const termo = (txtPesquisaProdutoModal?.value || '').trim().toLowerCase();
+            let visiveis = 0;
+
+            linhasProdutoModal.forEach(tr => {
+                const texto = tr.getAttribute('data-busca') || '';
+                if (!termo || texto.includes(termo)) {
+                    tr.classList.remove('d-none');
+                    visiveis++;
+                } else {
+                    tr.classList.add('d-none');
+                }
+            });
+
+            if (linhaSemProdutoModal) {
+                if (visiveis === 0) {
+                    linhaSemProdutoModal.classList.remove('d-none');
+                } else {
+                    linhaSemProdutoModal.classList.add('d-none');
+                }
+            }
+        }
+
+        if (txtPesquisaProdutoModal) {
+            txtPesquisaProdutoModal.addEventListener('input', filtrarProdutosModal);
+        }
+
+        if (btnLimparPesquisaProduto) {
+            btnLimparPesquisaProduto.addEventListener('click', function () {
+                if (txtPesquisaProdutoModal) {
+                    txtPesquisaProdutoModal.value = '';
+                    filtrarProdutosModal();
+                    txtPesquisaProdutoModal.focus();
+                }
+            });
+        }
+
+        if (modalPesquisarProdutoEl) {
+            modalPesquisarProdutoEl.addEventListener('shown.bs.modal', function () {
+                if (txtPesquisaProdutoModal) {
+                    txtPesquisaProdutoModal.value = '';
+                    filtrarProdutosModal();
+                    txtPesquisaProdutoModal.focus();
+                }
+            });
+        }
+
+        function selecionarProdutoModal(idProduto) {
+            if (selProduto) {
+                selProduto.value = String(idProduto);
+                selProduto.dispatchEvent(new Event('change'));
+            }
+
+            if (modalPesquisarProdutoEl) {
+                const modalInstance = bootstrap.Modal.getInstance(modalPesquisarProdutoEl) || new bootstrap.Modal(modalPesquisarProdutoEl);
+                modalInstance.hide();
+            }
+
+            if (txtQtd) {
+                setTimeout(() => {
+                    txtQtd.focus();
+                    txtQtd.select();
+                }, 200);
+            }
+        }
+    </script>
+}

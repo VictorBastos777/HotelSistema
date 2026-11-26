@@ -1,0 +1,277 @@
+@model HotelSistema.Web.Models.CidadeViewModel
+
+@{
+    ViewData["Title"] = "Editar Cidade";
+}
+
+<div class="mb-4">
+    <h3 class="fw-bold text-primary mb-1">Editar Cidade: @Model.Nome</h3>
+    <p class="text-muted mb-0">Atualize as informações do município</p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Nome" class="form-label fw-semibold small mb-1">Nome da Cidade <span class="text-danger">*</span></label>
+                    <input asp-for="Nome" class="form-control form-control-sm bg-light" />
+                    <span asp-validation-for="Nome" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small mb-1">Estado / UF <span class="text-danger">*</span></label>
+                    <div class="input-group input-group-sm flex-nowrap">
+                        <input type="number" id="auxIdEstado" class="form-control form-control-sm bg-light" placeholder="ID" style="max-width: 80px;" />
+                        <select asp-for="EstadoId" class="form-select form-select-sm bg-light select2" asp-items="ViewBag.Estados">
+                            <option value="">Selecione o Estado...</option>
+                        </select>
+                        <button type="button" class="btn btn-sm btn-primary" id="btnAbrirModalEstado" title="Adicionar Novo Estado" data-bs-toggle="modal" data-bs-target="#modalNovoEstado">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="EstadoId" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                    <i class="bi bi-check-lg me-1"></i>Salvar Alterações
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                    Cancelar e Voltar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: NOVO ESTADO -->
+<div class="modal fade" id="modalNovoEstado" tabindex="-1" aria-labelledby="modalNovoEstadoLabel" aria-hidden="true" style="z-index: 1070;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="modalNovoEstadoLabel">
+                    <i class="bi bi-map me-2"></i>Cadastrar Novo Estado
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="modalEstadoErro" class="alert alert-danger d-none py-2" role="alert"></div>
+                
+                <div class="mb-2">
+                    <label for="modalEstadoNome" class="form-label fw-semibold small mb-1">Nome do Estado <span class="text-danger">*</span></label>
+                    <input type="text" id="modalEstadoNome" class="form-control form-control-sm bg-light" placeholder="Ex: São Paulo" />
+                </div>
+
+                <div class="mb-2">
+                    <label for="modalEstadoUf" class="form-label fw-semibold small mb-1">Sigla / UF <span class="text-danger">*</span></label>
+                    <input type="text" id="modalEstadoUf" class="form-control form-control-sm bg-light text-uppercase" maxlength="2" placeholder="Ex: SP" />
+                </div>
+                
+                <div class="mb-2">
+                    <label for="modalEstadoPaisId" class="form-label fw-semibold small mb-1">País <span class="text-danger">*</span></label>
+                    <div class="input-group input-group-sm">
+                        <select id="modalEstadoPaisId" class="form-select form-select-sm bg-light" asp-items="ViewBag.Paises">
+                            <option value="">Selecione o País...</option>
+                        </select>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnAbrirModalPais" title="Adicionar Novo País" data-bs-toggle="modal" data-bs-target="#modalNovoPais">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary px-4" id="btnSalvarEstadoModal">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="spinnerEstado" role="status"></span>
+                    Salvar Estado
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: NOVO PAÍS -->
+<div class="modal fade" id="modalNovoPais" tabindex="-1" aria-labelledby="modalNovoPaisLabel" aria-hidden="true" style="z-index: 1080;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title fw-bold" id="modalNovoPaisLabel">
+                    <i class="bi bi-globe me-2"></i>Cadastrar Novo País
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="modalPaisErro" class="alert alert-danger d-none py-2" role="alert"></div>
+                
+                <div class="mb-2">
+                    <label for="modalPaisNome" class="form-label fw-semibold small mb-1">Nome do País <span class="text-danger">*</span></label>
+                    <input type="text" id="modalPaisNome" class="form-control form-control-sm bg-light" placeholder="Ex: Brasil" />
+                </div>
+
+                <div class="mb-2">
+                    <label for="modalPaisUf" class="form-label fw-semibold small mb-1">Sigla</label>
+                    <input type="text" id="modalPaisUf" class="form-control form-control-sm bg-light text-uppercase" maxlength="10" placeholder="Ex: BR" />
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-dark px-4" id="btnSalvarPaisModal">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="spinnerPais" role="status"></span>
+                    Salvar País
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <style>
+        .input-group > .select2-container--bootstrap-5 {
+            flex: 1 1 auto;
+            width: 1% !important;
+        }
+        .input-group > .select2-container--bootstrap-5 .select2-selection {
+            border-radius: 0 !important;
+        }
+        #modalNovoEstado { z-index: 1070 !important; }
+        #modalNovoPais { z-index: 1080 !important; }
+    </style>
+
+    <script>
+        $(document).ready(function() {
+            $('#modalNovoEstado, #modalNovoPais').appendTo('body');
+
+            $('.select2').select2({
+                theme: 'bootstrap-5',
+                width: '100%'
+            });
+
+            $('#auxIdEstado').on('input', function() {
+                var val = $(this).val();
+                $('#EstadoId').val(val).trigger('change.select2');
+            });
+
+            $('#EstadoId').on('change', function() {
+                var val = $(this).val();
+                $('#auxIdEstado').val(val);
+            });
+
+            if ($('#EstadoId').val()) {
+                $('#auxIdEstado').val($('#EstadoId').val());
+            }
+
+            $('#btnSalvarEstadoModal').on('click', function() {
+                var nome = $('#modalEstadoNome').val().trim();
+                var uf = $('#modalEstadoUf').val().trim();
+                var paisId = $('#modalEstadoPaisId').val();
+                var $erro = $('#modalEstadoErro');
+                var $spinner = $('#spinnerEstado');
+                var $btn = $(this);
+
+                if (!nome || !uf || !paisId) {
+                    $erro.text('Preencha todos os campos obrigatórios do estado.').removeClass('d-none');
+                    return;
+                }
+
+                $erro.addClass('d-none').text('');
+                $spinner.removeClass('d-none');
+                $btn.prop('disabled', true);
+
+                $.ajax({
+                    url: '@Url.Action("CriarEstadoAjax", "Cidades")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ nome: nome, uf: uf, paisId: parseInt(paisId) }),
+                    success: function(resp) {
+                        $spinner.addClass('d-none');
+                        $btn.prop('disabled', false);
+
+                        if (resp.success) {
+                            var newOption = new Option(resp.descricao, resp.id, true, true);
+                            $('#EstadoId').append(newOption).trigger('change');
+                            $('#auxIdEstado').val(resp.id);
+
+                            var modal = bootstrap.Modal.getInstance(document.getElementById('modalNovoEstado'));
+                            if (modal) modal.hide();
+
+                            $('#modalEstadoNome').val('');
+                            $('#modalEstadoUf').val('');
+                            $('#modalEstadoPaisId').val('');
+                        } else {
+                            $erro.text(resp.message || 'Erro ao cadastrar estado.').removeClass('d-none');
+                        }
+                    },
+                    error: function(xhr) {
+                        $spinner.addClass('d-none');
+                        $btn.prop('disabled', false);
+                        var msg = 'Erro ao processar requisição.';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            msg = xhr.responseJSON.message;
+                        }
+                        $erro.text(msg).removeClass('d-none');
+                    }
+                });
+            });
+
+            $('#btnSalvarPaisModal').on('click', function() {
+                var nome = $('#modalPaisNome').val().trim();
+                var uf = $('#modalPaisUf').val().trim();
+                var $erro = $('#modalPaisErro');
+                var $spinner = $('#spinnerPais');
+                var $btn = $(this);
+
+                if (!nome) {
+                    $erro.text('Por favor, informe o nome do país.').removeClass('d-none');
+                    return;
+                }
+
+                $erro.addClass('d-none').text('');
+                $spinner.removeClass('d-none');
+                $btn.prop('disabled', true);
+
+                $.ajax({
+                    url: '@Url.Action("CriarPaisAjax", "Cidades")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ nome: nome, uf: uf }),
+                    success: function(resp) {
+                        $spinner.addClass('d-none');
+                        $btn.prop('disabled', false);
+
+                        if (resp.success) {
+                            var newOption = new Option(resp.descricao, resp.id, true, true);
+                            $('#modalEstadoPaisId').append(newOption).val(resp.id);
+
+                            var modal = bootstrap.Modal.getInstance(document.getElementById('modalNovoPais'));
+                            if (modal) modal.hide();
+
+                            $('#modalPaisNome').val('');
+                            $('#modalPaisUf').val('');
+                        } else {
+                            $erro.text(resp.message || 'Erro ao cadastrar país.').removeClass('d-none');
+                        }
+                    },
+                    error: function(xhr) {
+                        $spinner.addClass('d-none');
+                        $btn.prop('disabled', false);
+                        var msg = 'Erro ao processar requisição.';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            msg = xhr.responseJSON.message;
+                        }
+                        $erro.text(msg).removeClass('d-none');
+                    }
+                });
+            });
+        });
+    </script>
+}

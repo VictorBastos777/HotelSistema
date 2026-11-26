@@ -1,0 +1,39 @@
+@model HotelSistema.Web.Models.CompraViewModel
+
+@{
+    ViewData["Title"] = "Excluir Compra";
+}
+
+<h3 class="fw-bold mb-4 text-danger">Excluir Compra</h3>
+
+<div class="alert alert-warning shadow-sm border-warning" role="alert">
+    <h5 class="alert-heading fw-bold">Atenção!</h5>
+    <p class="mb-0">Tem certeza que deseja excluir a compra <strong>NF-e Nº @Model.Numero (Série @Model.Serie / Modelo @Model.Modelo)</strong> do fornecedor <strong>@Model.NomeFornecedor</strong>? Esta ação removerá o registro permanentemente.</p>
+</div>
+
+<div class="card shadow-sm border-danger border-opacity-50">
+    <div class="card-body">
+        <form asp-action="Delete">
+            <input type="hidden" asp-for="Modelo" />
+            <input type="hidden" asp-for="Serie" />
+            <input type="hidden" asp-for="Numero" />
+            <input type="hidden" asp-for="FornCodigo" />
+
+            <dl class="row mb-0">
+                <dt class="col-sm-3 text-muted">NF-e</dt>
+                <dd class="col-sm-9 fw-semibold">Nº @Model.Numero - Série @Model.Serie - Modelo @Model.Modelo</dd>
+
+                <dt class="col-sm-3 text-muted">Fornecedor</dt>
+                <dd class="col-sm-9 fw-bold">@Model.NomeFornecedor</dd>
+
+                <dt class="col-sm-3 text-muted">Data Emissão</dt>
+                <dd class="col-sm-9">@(Model.DataEmissao?.ToString("dd/MM/yyyy") ?? "-")</dd>
+            </dl>
+
+            <div class="mt-4 pt-3 border-top d-flex gap-2">
+                <button type="submit" class="btn btn-danger px-4">Confirmar Exclusão</button>
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

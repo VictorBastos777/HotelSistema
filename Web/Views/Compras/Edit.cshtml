@@ -1,0 +1,321 @@
+@model HotelSistema.Web.Models.CompraViewModel
+
+@{
+    ViewData["Title"] = "Editar Compra";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-decoration-none text-muted small d-inline-flex align-items-center mb-2">
+        <i class="bi bi-arrow-left me-1"></i>Voltar para compras
+    </a>
+    <h2 class="fw-bold mb-1">Editar Compra</h2>
+    <p class="text-muted mb-4">Altere os dados da nota fiscal de compra.</p>
+</div>
+
+<form asp-action="Edit" method="post" id="formCompra">
+    <input type="hidden" asp-for="Numero" />
+    <input type="hidden" asp-for="Serie" />
+    <input type="hidden" asp-for="Modelo" />
+    <input type="hidden" asp-for="FornCodigo" />
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-4 p-md-5">
+
+            <!-- 1. IDENTIFICAÇÃO DA NOTA -->
+            <div class="mb-3">
+                <h5 class="fw-bold mb-1">Identificação da nota</h5>
+                <p class="text-muted small mb-3">Chave primária: Modelo @Model.Modelo, Série @Model.Serie, NF-e #@Model.Numero</p>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-2">
+                        <label asp-for="Modelo" class="form-label fw-semibold small mb-1">Modelo</label>
+                        <input asp-for="Modelo" class="form-control form-control-sm bg-light" disabled />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label asp-for="Serie" class="form-label fw-semibold small mb-1">Série</label>
+                        <input asp-for="Serie" class="form-control form-control-sm bg-light" disabled />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="Numero" class="form-label fw-semibold small mb-1">Número da NF-e</label>
+                        <input asp-for="Numero" class="form-control form-control-sm bg-light" disabled />
+                    </div>
+
+                    <div class="col-md-5">
+                        <label asp-for="FornCodigo" class="form-label fw-semibold small mb-1">Fornecedor</label>
+                        <select asp-for="FornCodigo" asp-items="ViewBag.Fornecedores" class="form-select form-select-sm bg-light" disabled>
+                        </select>
+                    </div>
+                </div>
+
+                @{
+                    var dataHojeIso = DateTime.Today.ToString("yyyy-MM-dd");
+                }
+                <div class="row g-2">
+                    <div class="col-md-2">
+                        <label asp-for="DataEmissao" class="form-label fw-semibold small mb-1">Data de emissão</label>
+                        <input asp-for="DataEmissao" id="DataEmissao" class="form-control form-control-sm bg-light" type="date" max="@dataHojeIso" />
+                        <span asp-validation-for="DataEmissao" class="text-danger small"></span>
+                        <div id="avisoDataEmissao" class="text-danger small fw-semibold mt-1 d-none">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i><span id="textoAvisoDataEmissao"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label asp-for="DataEntrada" class="form-label fw-semibold small mb-1">Data de entrada</label>
+                        <input asp-for="DataEntrada" id="DataEntrada" class="form-control form-control-sm bg-light" type="date" max="@dataHojeIso" />
+                        <span asp-validation-for="DataEntrada" class="text-danger small"></span>
+                        <div id="avisoDataEntrada" class="text-danger small fw-semibold mt-1 d-none">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i><span id="textoAvisoDataEntrada"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="IdFormaPagamento" class="form-label fw-semibold small mb-1">Forma de pagamento</label>
+                        <select asp-for="IdFormaPagamento" asp-items="ViewBag.FormasPagamento" class="form-select form-select-sm bg-light">
+                            <option value="">Selecione...</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="IdCondPagamento" class="form-label fw-semibold small mb-1">Condição de pagamento</label>
+                        <select asp-for="IdCondPagamento" asp-items="ViewBag.CondicoesPagamento" class="form-select form-select-sm bg-light">
+                            <option value="">Selecione...</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- ITENS DA COMPRA (PRODUTOS) -->
+            <div class="mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-box-seam me-2 text-primary"></i>Itens da Compra (Produtos Registrados)</h5>
+                <div class="table-responsive border rounded-3">
+                    <table class="table table-hover table-striped align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 80px;">Cód.</th>
+                                <th>Produto</th>
+                                <th style="width: 80px;" class="text-center">UN</th>
+                                <th style="width: 110px;" class="text-end">Quantidade</th>
+                                <th style="width: 140px;" class="text-end">Preço Unit.</th>
+                                <th style="width: 120px;" class="text-end">Desconto</th>
+                                <th style="width: 140px;" class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Itens != null && Model.Itens.Any())
+                            {
+                                foreach (var item in Model.Itens)
+                                {
+                                    <tr>
+                                        <td class="fw-bold text-muted">@item.ProdCodigo</td>
+                                        <td class="fw-semibold text-dark">@item.DescricaoProduto</td>
+                                        <td class="text-center"><span class="badge bg-light text-secondary border">@item.SiglaUnidade</span></td>
+                                        <td class="text-end">@item.Quantidade.ToString("N2")</td>
+                                        <td class="text-end">R$ @item.ValorUnitario.ToString("N2")</td>
+                                        <td class="text-end text-muted">R$ @item.ValorDesconto.ToString("N2")</td>
+                                        <td class="text-end fw-bold text-success">R$ @item.Subtotal.ToString("N2")</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center py-3 text-muted">Nenhum produto listado nesta compra.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <hr class="my-4 text-muted" />
+
+            <!-- 3. VALORES ADICIONAIS -->
+            <div class="mb-4">
+                <h5 class="fw-bold mb-3">Valores adicionais</h5>
+
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <label asp-for="ValorFrete" class="form-label fw-semibold small mb-1">Frete</label>
+                        <input asp-for="ValorFrete" class="form-control form-control-sm bg-light" type="number" step="0.01" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="ValorSeguro" class="form-label fw-semibold small mb-1">Seguro</label>
+                        <input asp-for="ValorSeguro" class="form-control form-control-sm bg-light" type="number" step="0.01" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="ValorDesconto" class="form-label fw-semibold small mb-1">Desconto</label>
+                        <input asp-for="ValorDesconto" class="form-control form-control-sm bg-light" type="number" step="0.01" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="OutrasDespAcessorias" class="form-label fw-semibold small mb-1">Outras despesas</label>
+                        <input asp-for="OutrasDespAcessorias" class="form-control form-control-sm bg-light" type="number" step="0.01" />
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4 text-muted" />
+
+            <!-- 4. TRANSPORTE E VOLUMES -->
+            <div class="mb-4">
+                <h5 class="fw-bold mb-3">Transporte e volumes</h5>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="TranspCodigo" class="form-label fw-semibold small mb-1">Transportador</label>
+                        <select asp-for="TranspCodigo" asp-items="ViewBag.Transportadoras" class="form-select form-select-sm bg-light">
+                            <option value="">Sem transportador</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="FreteConta" class="form-label fw-semibold small mb-1">Frete por conta</label>
+                        <select asp-for="FreteConta" asp-items="ViewBag.FreteContaTipos" class="form-select form-select-sm bg-light">
+                            <option value="">Selecione...</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="IdVeiculo" class="form-label fw-semibold small mb-1">Veículo</label>
+                        <select asp-for="IdVeiculo" asp-items="ViewBag.Veiculos" class="form-select form-select-sm bg-light">
+                            <option value="">Sem veículo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-3">
+                        <label asp-for="QuantidadeVolumes" class="form-label fw-semibold small mb-1">Quantidade de volumes</label>
+                        <input asp-for="QuantidadeVolumes" class="form-control form-control-sm bg-light" type="number" min="0" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="Especie" class="form-label fw-semibold small mb-1">Espécie</label>
+                        <input asp-for="Especie" class="form-control form-control-sm bg-light" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="Marca" class="form-label fw-semibold small mb-1">Marca</label>
+                        <input asp-for="Marca" class="form-control form-control-sm bg-light" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="Numeracao" class="form-label fw-semibold small mb-1">Numeração</label>
+                        <input asp-for="Numeracao" class="form-control form-control-sm bg-light" />
+                    </div>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <label asp-for="PesoBruto" class="form-label fw-semibold small mb-1">Peso bruto (kg)</label>
+                        <input asp-for="PesoBruto" class="form-control form-control-sm bg-light" type="number" step="0.001" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="PesoLiquido" class="form-label fw-semibold small mb-1">Peso líquido (kg)</label>
+                        <input asp-for="PesoLiquido" class="form-control form-control-sm bg-light" type="number" step="0.001" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end align-items-center gap-3 pt-4 border-top mt-4">
+                <a asp-action="Index" class="btn btn-link text-muted text-decoration-none px-3">
+                    Cancelar
+                </a>
+                <button type="submit" id="btnSalvarCompra" class="btn btn-success px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center gap-2" style="background-color: #2e7d32; border-color: #2e7d32;">
+                    <i class="bi bi-save"></i>Salvar Alterações
+                </button>
+            </div>
+
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        const inpDataEmissao = document.getElementById('DataEmissao');
+        const avisoDataEmissao = document.getElementById('avisoDataEmissao');
+        const textoAvisoDataEmissao = document.getElementById('textoAvisoDataEmissao');
+
+        const inpDataEntrada = document.getElementById('DataEntrada');
+        const avisoDataEntrada = document.getElementById('avisoDataEntrada');
+        const textoAvisoDataEntrada = document.getElementById('textoAvisoDataEntrada');
+        const btnSalvarCompra = document.getElementById('btnSalvarCompra');
+        const formCompra = document.getElementById('formCompra');
+        const dataHojeIso = '@DateTime.Today.ToString("yyyy-MM-dd")';
+
+        function validarDatas() {
+            let erroEmissao = '';
+            let erroEntrada = '';
+
+            const valEmissao = inpDataEmissao?.value || '';
+            const valEntrada = inpDataEntrada?.value || '';
+
+            if (inpDataEntrada) {
+                if (valEmissao) inpDataEntrada.min = valEmissao;
+                else inpDataEntrada.removeAttribute('min');
+            }
+
+            if (valEmissao && valEmissao > dataHojeIso) {
+                erroEmissao = 'A data de emissão não pode ser maior que a data atual.';
+            }
+
+            if (valEntrada) {
+                if (valEmissao && valEntrada < valEmissao) {
+                    erroEntrada = 'A data de entrada (chegada) deve ser maior ou igual à data de emissão.';
+                } else if (valEntrada > dataHojeIso) {
+                    erroEntrada = 'A data de entrada (chegada) não pode ser maior que a data atual.';
+                }
+            }
+
+            if (erroEmissao) {
+                inpDataEmissao?.classList.add('is-invalid');
+                if (textoAvisoDataEmissao) textoAvisoDataEmissao.textContent = erroEmissao;
+                avisoDataEmissao?.classList.remove('d-none');
+            } else {
+                inpDataEmissao?.classList.remove('is-invalid');
+                avisoDataEmissao?.classList.add('d-none');
+            }
+
+            if (erroEntrada) {
+                inpDataEntrada?.classList.add('is-invalid');
+                if (textoAvisoDataEntrada) textoAvisoDataEntrada.textContent = erroEntrada;
+                avisoDataEntrada?.classList.remove('d-none');
+            } else {
+                inpDataEntrada?.classList.remove('is-invalid');
+                avisoDataEntrada?.classList.add('d-none');
+            }
+
+            const invalido = !!(erroEmissao || erroEntrada);
+            if (btnSalvarCompra) btnSalvarCompra.disabled = invalido;
+            return !invalido;
+        }
+
+        if (inpDataEmissao) {
+            inpDataEmissao.addEventListener('input', validarDatas);
+            inpDataEmissao.addEventListener('change', validarDatas);
+        }
+        if (inpDataEntrada) {
+            inpDataEntrada.addEventListener('input', validarDatas);
+            inpDataEntrada.addEventListener('change', validarDatas);
+        }
+        if (formCompra) {
+            formCompra.addEventListener('submit', function (e) {
+                if (!validarDatas()) {
+                    e.preventDefault();
+                }
+            });
+        }
+        validarDatas();
+    </script>
+}

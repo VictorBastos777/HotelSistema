@@ -1,0 +1,89 @@
+@model IEnumerable<HotelSistema.Web.Models.FornecedorViewModel>
+
+@{
+    ViewData["Title"] = "Fornecedores";
+}
+
+@if (TempData["Sucesso"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["Sucesso"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+}
+
+@if (TempData["Erro"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Erro"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Fornecedores</h2>
+        <p class="text-muted mb-0">Gestão e cadastro de parceiros comerciais e fornecedores</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary px-4 shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i>Novo Fornecedor
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th>Fornecedor / Razão Social</th>
+                        <th>Nome Fantasia</th>
+                        <th>CPF / CNPJ</th>
+                        <th>Telefone</th>
+                        <th>Cidade / UF</th>
+                        <th style="width: 120px;" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model) {
+                    <tr>
+                        <td class="align-middle fw-semibold text-muted">#@item.Id</td>
+                        <td class="align-middle fw-semibold text-primary">@item.RazaoSocial</td>
+                        <td class="align-middle">@(string.IsNullOrEmpty(item.NomeFantasia) ? "-" : item.NomeFantasia)</td>
+                        <td class="align-middle font-monospace small">@(string.IsNullOrEmpty(item.Cnpj) ? "-" : item.Cnpj)</td>
+                        <td class="align-middle">@(string.IsNullOrEmpty(item.Telefone) ? "-" : item.Telefone)</td>
+                        <td class="align-middle">
+                            <span class="badge bg-light text-dark border">
+                                <i class="bi bi-geo-alt me-1 text-secondary"></i>@item.NomeCidade - @item.Uf
+                            </span>
+                        </td>
+                        <td class="align-middle text-end text-nowrap">
+                            <div class="d-inline-flex gap-1 justify-content-end">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info" title="Detalhes">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Excluir">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-building fs-2 d-block mb-2 text-secondary"></i>
+                                Nenhum fornecedor cadastrado no sistema.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

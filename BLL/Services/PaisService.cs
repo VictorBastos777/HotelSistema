@@ -19,12 +19,16 @@ namespace HotelSistema.BLL.Services
 
         public async Task<IEnumerable<Pais>> ObterTodosAsync()
         {
-            return await _context.Paises.ToListAsync();
+            return await _context.Paises
+                .Include(p => p.Estados)
+                .ToListAsync();
         }
 
         public async Task<Pais?> ObterPorIdAsync(int id)
         {
-            return await _context.Paises.FirstOrDefaultAsync(p => p.Id == id);
+            return await _context.Paises
+                .Include(p => p.Estados)
+                .FirstOrDefaultAsync(p => p.Id == id);
         }
 
         public async Task<Pais> AdicionarAsync(Pais pais)

@@ -4,34 +4,89 @@
     ViewData["Title"] = "Detalhes do Hóspede";
 }
 
-<h3 class="fw-bold mb-4">Detalhes do Hóspede</h3>
+<h3 class="fw-bold mb-4 text-primary">Detalhes do Hóspede</h3>
 
-<div class="card shadow-sm border-0">
-    <div class="card-body">
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
         <dl class="row mb-0">
-            <dt class="col-sm-3 text-muted">@Html.DisplayNameFor(model => model.NomeCompleto)</dt>
-            <dd class="col-sm-9 fw-bold fs-5 text-primary">@Html.DisplayFor(model => model.NomeCompleto)</dd>
+            <dt class="col-sm-3 text-muted">Tipo de Pessoa</dt>
+            <dd class="col-sm-9">
+                @if (Model.TipoPessoa == 2)
+                {
+                    <span class="badge bg-info text-dark px-2 py-1"><i class="bi bi-building me-1"></i>Pessoa Jurídica</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary px-2 py-1"><i class="bi bi-person me-1"></i>Pessoa Física</span>
+                }
+            </dd>
 
-            <dt class="col-sm-3 text-muted">@Html.DisplayNameFor(model => model.CpfPassaporte)</dt>
-            <dd class="col-sm-9">@Html.DisplayFor(model => model.CpfPassaporte)</dd>
+            <dt class="col-sm-3 text-muted">Nome / Razão Social</dt>
+            <dd class="col-sm-9 fw-bold fs-5 text-primary">@Model.NomeCompleto</dd>
 
-            <dt class="col-sm-3 text-muted">@Html.DisplayNameFor(model => model.Email)</dt>
-            <dd class="col-sm-9">@Html.DisplayFor(model => model.Email)</dd>
+            <dt class="col-sm-3 text-muted">CPF / CNPJ</dt>
+            <dd class="col-sm-9 fw-semibold">@Model.CpfPassaporte</dd>
 
-            <dt class="col-sm-3 text-muted">@Html.DisplayNameFor(model => model.Telefone)</dt>
-            <dd class="col-sm-9">@Html.DisplayFor(model => model.Telefone)</dd>
+            <dt class="col-sm-3 text-muted">RG / Insc. Estadual</dt>
+            <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.RgInscricaoEstadual) ? "-" : Model.RgInscricaoEstadual)</dd>
 
-            <dt class="col-sm-3 text-muted mt-3 pt-3 border-top">Endereço Completo</dt>
+            <dt class="col-sm-3 text-muted mt-3 pt-3 border-top">Email</dt>
             <dd class="col-sm-9 mt-3 pt-3 border-top">
-                @Model.Logradouro, @Model.EnderecoNumero 
-                @if(!string.IsNullOrEmpty(Model.Complemento)) { <span>- @Model.Complemento</span> }<br/>
-                @Model.Bairro, CEP: @Model.Cep<br/>
-                ID da Cidade Associada: @Model.IdCidade
+                @if (!string.IsNullOrEmpty(Model.Email))
+                {
+                    <a href="mailto:@Model.Email" class="text-decoration-none"><i class="bi bi-envelope me-1"></i>@Model.Email</a>
+                }
+                else
+                {
+                    <span class="text-muted">-</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3 text-muted">Telefone</dt>
+            <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Telefone) ? "-" : Model.Telefone)</dd>
+
+            <dt class="col-sm-3 text-muted">Site</dt>
+            <dd class="col-sm-9">
+                @if (!string.IsNullOrEmpty(Model.Site))
+                {
+                    <a href="@Model.Site" target="_blank" class="text-decoration-none"><i class="bi bi-globe me-1"></i>@Model.Site</a>
+                }
+                else
+                {
+                    <span class="text-muted">-</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3 text-muted mt-3 pt-3 border-top">Endereço</dt>
+            <dd class="col-sm-9 mt-3 pt-3 border-top">
+                @Model.Logradouro, @Model.EnderecoNumero
+                @if (!string.IsNullOrEmpty(Model.Complemento))
+                {
+                    <span> - @Model.Complemento</span>
+                }<br />
+                @Model.Bairro - CEP: @Model.Cep<br />
+                <i class="bi bi-geo-alt me-1 text-primary"></i>@Model.NomeCidade / @Model.UfCidade
+            </dd>
+
+            <dt class="col-sm-3 text-muted mt-3 pt-3 border-top">Condição de Pagamento</dt>
+            <dd class="col-sm-9 mt-3 pt-3 border-top">
+                <span class="badge bg-light text-dark border p-2">
+                    <i class="bi bi-credit-card me-1 text-primary"></i>@Model.NomeCondicaoPagamento
+                </span>
+            </dd>
+
+            <dt class="col-sm-3 text-muted">Limite de Crédito</dt>
+            <dd class="col-sm-9 fw-bold text-success fs-5">
+                R$ @((Model.LimiteCredito ?? 0).ToString("N2"))
             </dd>
         </dl>
     </div>
     <div class="card-footer bg-white border-top-0 pt-0 pb-4 px-4 d-flex gap-2">
-        <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-primary px-4">Editar Hóspede</a>
-        <a asp-action="Index" class="btn btn-outline-secondary px-4">Voltar para a Lista</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary px-4">
+            <i class="bi bi-pencil me-1"></i>Editar Hóspede
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary px-4">
+            Voltar
+        </a>
     </div>
 </div>

@@ -4,46 +4,110 @@
     ViewData["Title"] = "Hóspedes";
 }
 
+@if (TempData["Sucesso"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["Sucesso"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+}
+
+@if (TempData["Erro"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Erro"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+}
+
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold">Gestão de Hóspedes</h2>
-    <a asp-action="Create" class="btn btn-primary">
-        + Novo Hóspede
+    <div>
+        <h2 class="fw-bold mb-1">Hóspedes</h2>
+        <p class="text-muted mb-0">Gestão e cadastro de hóspedes</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary px-4 shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i>Novo Hóspede
     </a>
 </div>
 
 <div class="card shadow-sm border-0">
     <div class="card-body p-0">
-        <table class="table table-hover table-striped mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>@Html.DisplayNameFor(model => model.NomeCompleto)</th>
-                    <th>@Html.DisplayNameFor(model => model.CpfPassaporte)</th>
-                    <th>@Html.DisplayNameFor(model => model.Email)</th>
-                    <th>@Html.DisplayNameFor(model => model.Telefone)</th>
-                    <th class="text-end">Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model) {
-                <tr>
-                    <td class="align-middle">@Html.DisplayFor(modelItem => item.NomeCompleto)</td>
-                    <td class="align-middle">@Html.DisplayFor(modelItem => item.CpfPassaporte)</td>
-                    <td class="align-middle">@Html.DisplayFor(modelItem => item.Email)</td>
-                    <td class="align-middle">@Html.DisplayFor(modelItem => item.Telefone)</td>
-                    <td class="text-end align-middle">
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
-                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">Detalhes</a>
-                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Excluir</a>
-                    </td>
-                </tr>
-                }
-                @if(!Model.Any())
-                {
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-light">
                     <tr>
-                        <td colspan="5" class="text-center py-4 text-muted">Nenhum hóspede cadastrado no sistema.</td>
+                        <th style="width: 70px;" class="text-center">Tipo</th>
+                        <th>Hóspede</th>
+                        <th>CPF / CNPJ</th>
+                        <th>Cidade / UF</th>
+                        <th>Contato</th>
+                        <th>Condição Pagto</th>
+                        <th style="width: 120px;" class="text-end">Ações</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model) {
+                    <tr>
+                        <td class="align-middle text-center">
+                            @if (item.TipoPessoa == 2)
+                            {
+                                <span class="badge bg-info text-dark" title="Pessoa Jurídica">PJ</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary" title="Pessoa Física">PF</span>
+                            }
+                        </td>
+                        <td class="align-middle fw-semibold text-primary">
+                            @item.NomeCompleto
+                        </td>
+                        <td class="align-middle text-muted">
+                            @item.CpfPassaporte
+                        </td>
+                        <td class="align-middle">
+                            <i class="bi bi-geo-alt me-1 text-secondary"></i>@item.NomeCidade / @item.UfCidade
+                        </td>
+                        <td class="align-middle small">
+                            @if (!string.IsNullOrEmpty(item.Telefone))
+                            {
+                                <div><i class="bi bi-telephone me-1"></i>@item.Telefone</div>
+                            }
+                            @if (!string.IsNullOrEmpty(item.Email))
+                            {
+                                <div class="text-muted"><i class="bi bi-envelope me-1"></i>@item.Email</div>
+                            }
+                        </td>
+                        <td class="align-middle">
+                            <span class="badge bg-light text-dark border">
+                                @item.NomeCondicaoPagamento
+                            </span>
+                        </td>
+                        <td class="align-middle text-end text-nowrap">
+                            <div class="d-inline-flex gap-1 justify-content-end">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info" title="Detalhes">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Excluir">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-people fs-2 d-block mb-2 text-secondary"></i>
+                                Nenhum hóspede cadastrado no sistema.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>

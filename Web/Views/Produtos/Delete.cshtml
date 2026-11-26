@@ -1,0 +1,43 @@
+@model HotelSistema.Web.Models.ProdutoViewModel
+
+@{
+    ViewData["Title"] = "Excluir Produto";
+}
+
+<h3 class="fw-bold mb-4 text-danger">Excluir Produto</h3>
+
+<div class="alert alert-warning shadow-sm border-warning" role="alert">
+    <h5 class="alert-heading fw-bold">Atenção!</h5>
+    <p class="mb-0">Tem certeza que deseja excluir o produto <strong>@Model.Descricao</strong> do estoque? Esta ação é irreversível.</p>
+</div>
+
+<div class="card shadow-sm border-danger border-opacity-50">
+    <div class="card-body">
+        <form asp-action="Delete">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <dl class="row mb-0">
+                <dt class="col-sm-3 text-muted">ID</dt>
+                <dd class="col-sm-9 fw-semibold">#@Model.Id</dd>
+
+                <dt class="col-sm-3 text-muted">Descrição</dt>
+                <dd class="col-sm-9 fw-bold">@Model.Descricao</dd>
+
+                <dt class="col-sm-3 text-muted">Marca / Grupo</dt>
+                <dd class="col-sm-9">@Model.NomeMarca / @Model.NomeGrupo</dd>
+
+                <dt class="col-sm-3 text-muted">Preço de Venda</dt>
+                <dd class="col-sm-9 text-success fw-bold">R$ @Model.PrecoVenda.ToString("N2")</dd>
+
+                <dt class="col-sm-3 text-muted">Saldo em Estoque</dt>
+                <dd class="col-sm-9 fw-bold">@((Model.Saldo ?? 0).ToString("N2")) @Model.SiglaUnidade</dd>
+            </dl>
+
+            <div class="mt-4 pt-3 border-top d-flex gap-2">
+                <button type="submit" class="btn btn-danger px-4">Confirmar Exclusão</button>
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

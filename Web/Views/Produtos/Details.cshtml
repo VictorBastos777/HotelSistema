@@ -1,0 +1,69 @@
+@model HotelSistema.Web.Models.ProdutoViewModel
+
+@{
+    ViewData["Title"] = "Detalhes do Produto";
+}
+
+<div class="mb-4">
+    <h3 class="fw-bold mb-1">Detalhes do Produto</h3>
+    <p class="text-muted mb-0">Informações cadastrais, valores e saldo em estoque</p>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-muted">Identificador (ID)</dt>
+            <dd class="col-sm-9 fw-semibold">#@Model.Id</dd>
+
+            <dt class="col-sm-3 text-muted">Descrição</dt>
+            <dd class="col-sm-9 fw-bold fs-5 text-primary">@Model.Descricao</dd>
+
+            <dt class="col-sm-3 text-muted">Código de Barras</dt>
+            <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.CodigoBarras) ? "-" : Model.CodigoBarras)</dd>
+
+            <dt class="col-sm-3 text-muted">Marca</dt>
+            <dd class="col-sm-9">@Model.NomeMarca</dd>
+
+            <dt class="col-sm-3 text-muted">Grupo</dt>
+            <dd class="col-sm-9">@Model.NomeGrupo</dd>
+
+            <dt class="col-sm-3 text-muted">Unidade de Medida</dt>
+            <dd class="col-sm-9">
+                <span class="badge bg-secondary">@Model.SiglaUnidade</span>
+            </dd>
+
+            <dt class="col-sm-3 text-muted">Peso Bruto / Líquido</dt>
+            <dd class="col-sm-9">
+                @((Model.PesoBruto ?? 0).ToString("N3")) kg / @((Model.PesoLiquido ?? 0).ToString("N3")) kg
+            </dd>
+
+            <dt class="col-sm-3 text-muted mt-3 pt-3 border-top">Preço de Compra</dt>
+            <dd class="col-sm-9 mt-3 pt-3 border-top fw-semibold">
+                R$ @Model.PrecoCompra.ToString("N2")
+            </dd>
+
+            <dt class="col-sm-3 text-muted">Preço de Venda</dt>
+            <dd class="col-sm-9 fw-bold text-success fs-5">
+                R$ @Model.PrecoVenda.ToString("N2")
+            </dd>
+
+            <dt class="col-sm-3 text-muted">Custo Médio</dt>
+            <dd class="col-sm-9">
+                R$ @((Model.CustoMedio ?? 0).ToString("N2"))
+            </dd>
+
+            <dt class="col-sm-3 text-muted mt-3 pt-3 border-top">Saldo Atual em Estoque</dt>
+            <dd class="col-sm-9 mt-3 pt-3 border-top fw-bold fs-5">
+                @((Model.Saldo ?? 0).ToString("N2")) @Model.SiglaUnidade
+            </dd>
+        </dl>
+    </div>
+    <div class="card-footer bg-white border-top-0 pt-0 pb-4 px-4 d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary px-4">
+            <i class="bi bi-pencil me-1"></i>Editar Produto
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary px-4">
+            Voltar
+        </a>
+    </div>
+</div>

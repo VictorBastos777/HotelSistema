@@ -29,3 +29,19 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* Compact input sizing for Select2 to match form-control-sm */
+.input-group-sm > .select2-container--bootstrap-5 .select2-selection,
+.form-select-sm + .select2-container--bootstrap-5 .select2-selection,
+.select2-container--bootstrap-5.select2-container--sm .select2-selection {
+  min-height: calc(1.5em + 0.5rem + 2px) !important;
+  padding: 0.25rem 0.5rem !important;
+  font-size: 0.875rem !important;
+}
+
+.input-group-sm > .select2-container--bootstrap-5 .select2-selection .select2-selection__rendered,
+.form-select-sm + .select2-container--bootstrap-5 .select2-selection .select2-selection__rendered {
+  font-size: 0.875rem !important;
+  line-height: 1.5 !important;
+  padding-left: 0 !important;
+}

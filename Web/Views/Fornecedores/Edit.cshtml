@@ -1,0 +1,170 @@
+@model HotelSistema.Web.Models.FornecedorViewModel
+
+@{
+    ViewData["Title"] = "Editar Fornecedor";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-decoration-none text-muted small d-inline-flex align-items-center mb-2">
+        <i class="bi bi-arrow-left me-1"></i>Voltar para Fornecedores
+    </a>
+    <h2 class="fw-bold mb-1">Editar Fornecedor</h2>
+    <p class="text-muted mb-4">Altere as informações do parceiro ou fornecedor.</p>
+</div>
+
+<form asp-action="Edit" method="post" id="formFornecedor">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <!-- 1. DADOS PRINCIPAIS -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex align-items-center gap-2 mb-4 text-secondary">
+                <i class="bi bi-card-text fs-5"></i>
+                <span class="text-uppercase fw-bold small" style="letter-spacing: 0.5px;">DADOS PRINCIPAIS</span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="RazaoSocial" class="form-label fw-semibold small mb-1">Fornecedor <span class="text-danger">*</span></label>
+                <input asp-for="RazaoSocial" class="form-control form-control-sm bg-light" placeholder="Ex: Fornecedor Ltda" autofocus />
+                <span asp-validation-for="RazaoSocial" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NomeFantasia" class="form-label fw-semibold small mb-1">Nome Fantasia <span class="text-danger">*</span></label>
+                <input asp-for="NomeFantasia" class="form-control form-control-sm bg-light" placeholder="Ex: Fornecedor" />
+                <span asp-validation-for="NomeFantasia" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="TipoPessoa" class="form-label fw-semibold small mb-1">Tipo de Pessoa <span class="text-danger">*</span></label>
+                    <select asp-for="TipoPessoa" class="form-select form-select-sm bg-light" id="selectTipoPessoa">
+                        <option value="Jurídica">Pessoa Jurídica</option>
+                        <option value="Física">Pessoa Física</option>
+                    </select>
+                    <span asp-validation-for="TipoPessoa" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Cnpj" class="form-label fw-semibold small mb-1" id="labelCpfCnpj">CPF / CNPJ <span class="text-danger">*</span></label>
+                    <input asp-for="Cnpj" class="form-control form-control-sm bg-light" id="inputCpfCnpj" placeholder="000.000.000-00 ou 00.000.000/0000-00" />
+                    <span asp-validation-for="Cnpj" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <label asp-for="InscricaoEstadual" class="form-label fw-semibold small mb-1">RG / Insc. Estadual <span class="text-danger">*</span></label>
+                    <input asp-for="InscricaoEstadual" class="form-control form-control-sm bg-light" placeholder="654" />
+                    <span asp-validation-for="InscricaoEstadual" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. CONTATO -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex align-items-center gap-2 mb-4 text-secondary">
+                <i class="bi bi-telephone fs-5"></i>
+                <span class="text-uppercase fw-bold small" style="letter-spacing: 0.5px;">CONTATO</span>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label fw-semibold small mb-1">
+                        <i class="bi bi-envelope me-1 text-muted"></i>Email <span class="text-danger">*</span>
+                    </label>
+                    <input asp-for="Email" class="form-control form-control-sm bg-light" type="email" placeholder="contato@empresa.com" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Telefone" class="form-label fw-semibold small mb-1">
+                        <i class="bi bi-telephone me-1 text-muted"></i>Telefone <span class="text-danger">*</span>
+                    </label>
+                    <input asp-for="Telefone" class="form-control form-control-sm bg-light" placeholder="(00) 90000-0000" />
+                    <span asp-validation-for="Telefone" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-2">
+                <div class="col-12">
+                    <label asp-for="Site" class="form-label fw-semibold small mb-1">
+                        <i class="bi bi-globe me-1 text-muted"></i>Site
+                    </label>
+                    <input asp-for="Site" class="form-control form-control-sm bg-light" placeholder="https://www.empresa.com.br" />
+                    <span asp-validation-for="Site" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. ENDEREÇO -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex align-items-center gap-2 mb-4 text-secondary">
+                <i class="bi bi-geo-alt fs-5"></i>
+                <span class="text-uppercase fw-bold small" style="letter-spacing: 0.5px;">ENDEREÇO</span>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-md-8">
+                    <label asp-for="Endereco" class="form-label fw-semibold small mb-1">Logradouro <span class="text-danger">*</span></label>
+                    <input asp-for="Endereco" class="form-control form-control-sm bg-light" placeholder="Rua, Av...." />
+                    <span asp-validation-for="Endereco" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Numero" class="form-label fw-semibold small mb-1">Número</label>
+                    <input asp-for="Numero" class="form-control form-control-sm bg-light" placeholder="123" />
+                    <span asp-validation-for="Numero" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-md-4">
+                    <label asp-for="Complemento" class="form-label fw-semibold small mb-1">Complemento</label>
+                    <input asp-for="Complemento" class="form-control form-control-sm bg-light" placeholder="Apto, Sala..." />
+                    <span asp-validation-for="Complemento" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Bairro" class="form-label fw-semibold small mb-1">Bairro <span class="text-danger">*</span></label>
+                    <input asp-for="Bairro" class="form-control form-control-sm bg-light" placeholder="Bairro" />
+                    <span asp-validation-for="Bairro" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Cep" class="form-label fw-semibold small mb-1">CEP <span class="text-danger">*</span></label>
+                    <input asp-for="Cep" class="form-control form-control-sm bg-light" placeholder="00000-000" />
+                    <span asp-validation-for="Cep" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <label asp-for="IdCidade" class="form-label fw-semibold small mb-1">Cidade <span class="text-danger">*</span></label>
+                    <select asp-for="IdCidade" asp-items="ViewBag.Cidades" class="form-select form-select-sm bg-light">
+                        <option value="">Selecione uma cidade</option>
+                    </select>
+                    <span asp-validation-for="IdCidade" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end align-items-center gap-3 pt-4 border-top mt-4">
+                <a asp-action="Index" class="btn btn-link text-muted text-decoration-none px-3">
+                    Cancelar
+                </a>
+                <button type="submit" class="btn btn-success px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center gap-2" style="background-color: #2e7d32; border-color: #2e7d32;">
+                    <i class="bi bi-save"></i>Salvar Alterações
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

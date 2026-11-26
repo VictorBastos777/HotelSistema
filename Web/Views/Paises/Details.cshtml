@@ -1,0 +1,62 @@
+@model HotelSistema.Web.Models.PaisViewModel
+
+@{
+    ViewData["Title"] = "Detalhes do País";
+    var estados = ViewBag.Estados as List<HotelSistema.Model.Entities.Estado> ?? new List<HotelSistema.Model.Entities.Estado>();
+}
+
+<div class="mb-4">
+    <h3 class="fw-bold mb-1">Detalhes do País</h3>
+    <p class="text-muted mb-0">Informações e estados vinculados a este país</p>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-muted">Identificador (ID)</dt>
+            <dd class="col-sm-9 fw-semibold">#@Model.Id</dd>
+
+            <dt class="col-sm-3 text-muted">@Html.DisplayNameFor(model => model.Nome)</dt>
+            <dd class="col-sm-9 fw-bold fs-5 text-primary">@Model.Nome</dd>
+
+            <dt class="col-sm-3 text-muted">@Html.DisplayNameFor(model => model.Uf)</dt>
+            <dd class="col-sm-9">
+                @if (!string.IsNullOrEmpty(Model.Uf))
+                {
+                    <span class="badge bg-secondary">@Model.Uf</span>
+                }
+                else
+                {
+                    <span class="text-muted">Não informado</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3 text-muted mt-3 pt-3 border-top">Estados Cadastrados</dt>
+            <dd class="col-sm-9 mt-3 pt-3 border-top">
+                @if (estados.Any())
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var est in estados)
+                        {
+                            <span class="badge bg-light text-dark border p-2">
+                                <i class="bi bi-geo-alt me-1 text-primary"></i>@est.Nome (@est.Uf)
+                            </span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <span class="text-muted">Nenhum estado vinculado a este país até o momento.</span>
+                }
+            </dd>
+        </dl>
+    </div>
+    <div class="card-footer bg-white border-top-0 pt-0 pb-4 px-4 d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary px-4">
+            <i class="bi bi-pencil me-1"></i>Editar País
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary px-4">
+            Voltar para a Lista
+        </a>
+    </div>
+</div>

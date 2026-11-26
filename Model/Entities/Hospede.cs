@@ -1,36 +1,67 @@
-using System;
 using System.Collections.Generic;
-using System.Text;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace HotelSistema.Model.Entities
 {
+    [Table("tbhospede")]
     public class Hospede
     {
-        // 1. Chave Primária
+        [Key]
+        [Column("id_hospede")]
         public int Id { get; set; }
 
-        // 2. Dados Pessoais (string.Empty evita o erro de "null reference" do C# moderno)
+        [Column("nomecompleto")]
         public string NomeCompleto { get; set; } = string.Empty;
+
+        [Column("cpfpassaporte")]
         public string CpfPassaporte { get; set; } = string.Empty;
-        
-        // O "?" indica que o campo é opcional (pode ser nulo no banco)
-        public string? Telefone { get; set; } 
+
+        [Column("telefone")]
+        public string? Telefone { get; set; }
+
+        [Column("email")]
         public string? Email { get; set; }
 
-        // 3. Dados de Endereço
+        [Column("cep")]
         public string? Cep { get; set; }
+
+        [Column("logradouro")]
         public string? Logradouro { get; set; }
+
+        [Column("endereconumero")]
         public string? EnderecoNumero { get; set; }
+
+        [Column("complemento")]
         public string? Complemento { get; set; }
+
+        [Column("bairro")]
         public string? Bairro { get; set; }
-        
-        // Chave Estrangeira
-        [System.ComponentModel.DataAnnotations.Schema.ForeignKey("Cidade")]
+
+        [Column("id_cidade")]
         public int IdCidade { get; set; }
 
-        public virtual Cidade Cidade { get; set; } 
-        // 4. Propriedade de Navegação (A Mágica do Entity Framework)
-        // A palavra "virtual" permite que o EF carregue as reservas automaticamente se você pedir
+        [Column("tipo_pessoa")]
+        public int TipoPessoa { get; set; } = 1; // 1 = Física, 2 = Jurídica
+
+        [Column("rg_inscricao_estadual")]
+        public string? RgInscricaoEstadual { get; set; }
+
+        [Column("site")]
+        public string? Site { get; set; }
+
+        [Column("id_cond_pagamento")]
+        public int? IdCondicaoPagamento { get; set; }
+
+        [Column("limite_credito")]
+        public decimal? LimiteCredito { get; set; } = 0;
+
+        [ForeignKey(nameof(IdCidade))]
+        public virtual Cidade? Cidade { get; set; }
+
+        [ForeignKey(nameof(IdCondicaoPagamento))]
+        public virtual CondicaoPagamento? CondicaoPagamento { get; set; }
+
         public virtual ICollection<Reserva> Reservas { get; set; } = new List<Reserva>();
     }
 }

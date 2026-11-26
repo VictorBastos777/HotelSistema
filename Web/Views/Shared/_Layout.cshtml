@@ -78,20 +78,55 @@
                             <!-- shadow-lg cria uma sombra forte e generoso padding (pb-4 e pt-4) -->
                             <div class="dropdown-menu shadow-lg w-100 mt-0 pt-0 pb-4">
                                 <div class="container-fluid px-5 pt-4">
-                                    <div class="row g-4">
-                                        
-                                        <!-- Coluna 1 -->
-                                        <div class="col-12 col-md-4">
+                                    <div class="row g-4 justify-content-start">
+                                        <!-- Coluna 1: Cadastros -->
+                                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
                                             <h5 class="text-uppercase fw-bold category-title">
-                                                <i class="bi bi-person-lines-fill me-2"></i>Cadastros Principais
+                                                <i class="bi bi-card-checklist me-2"></i>Cadastros
                                             </h5>
-                                            <ul class="list-unstyled mb-0">
-                                                <li><a class="dropdown-item" asp-controller="Hospedes" asp-action="Index">Hóspedes</a></li>
-                                                <li><a class="dropdown-item" href="#">Quartos</a></li>
-                                                <li><a class="dropdown-item" href="#">Reservas</a></li>
+                                            <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+                                                <li><a class="dropdown-item" asp-controller="Hospedes" asp-action="Index"><i class="bi bi-people me-2 text-primary"></i>Hóspedes</a></li>
+                                                <li><a class="dropdown-item" href="#"><i class="bi bi-door-closed me-2 text-primary"></i>Quartos</a></li>
+                                                <li><a class="dropdown-item" href="#"><i class="bi bi-calendar-check me-2 text-primary"></i>Reservas</a></li>
                                             </ul>
                                         </div>
-                           
+
+                                        <!-- Coluna 2: Localidades -->
+                                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                            <h5 class="text-uppercase fw-bold category-title">
+                                                <i class="bi bi-geo-alt-fill me-2"></i>Localidades
+                                            </h5>
+                                            <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+                                                <li><a class="dropdown-item" asp-controller="Paises" asp-action="Index"><i class="bi bi-globe me-2 text-primary"></i>Países</a></li>
+                                                <li><a class="dropdown-item" asp-controller="Estados" asp-action="Index"><i class="bi bi-map me-2 text-primary"></i>Estados</a></li>
+                                                <li><a class="dropdown-item" asp-controller="Cidades" asp-action="Index"><i class="bi bi-pin-map me-2 text-primary"></i>Cidades</a></li>
+                                            </ul>
+                                        </div>
+
+                                        <!-- Coluna 3: Estoque -->
+                                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                            <h5 class="text-uppercase fw-bold category-title">
+                                                <i class="bi bi-box-seam me-2"></i>Estoque
+                                            </h5>
+                                            <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+                                                <li><a class="dropdown-item" asp-controller="Produtos" asp-action="Index"><i class="bi bi-boxes me-2 text-primary"></i>Produtos</a></li>
+                                                <li><a class="dropdown-item" asp-controller="Marcas" asp-action="Index"><i class="bi bi-tag me-2 text-primary"></i>Marcas</a></li>
+                                                <li><a class="dropdown-item" asp-controller="Modelos" asp-action="Index"><i class="bi bi-card-text me-2 text-primary"></i>Modelos</a></li>
+                                                <li><a class="dropdown-item" asp-controller="Grupos" asp-action="Index"><i class="bi bi-collection me-2 text-primary"></i>Grupos</a></li>
+                                            </ul>
+                                        </div>
+
+                                        <!-- Coluna 4: Compras & Parceiros -->
+                                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                            <h5 class="text-uppercase fw-bold category-title">
+                                                <i class="bi bi-cart3 me-2"></i>Compras
+                                            </h5>
+                                            <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+                                                <li><a class="dropdown-item" asp-controller="Compras" asp-action="Index"><i class="bi bi-receipt me-2 text-primary"></i>Compras (NF-e)</a></li>
+                                                <li><a class="dropdown-item" asp-controller="Fornecedores" asp-action="Index"><i class="bi bi-building me-2 text-primary"></i>Fornecedores</a></li>
+                                                <li><a class="dropdown-item" asp-controller="Transportadores" asp-action="Index"><i class="bi bi-truck me-2 text-primary"></i>Transportadores</a></li>
+                                            </ul>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

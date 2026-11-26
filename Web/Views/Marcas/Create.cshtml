@@ -1,0 +1,44 @@
+@model HotelSistema.Web.Models.MarcaViewModel
+
+@{
+    ViewData["Title"] = "Nova Marca";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-decoration-none text-muted small d-inline-flex align-items-center mb-2">
+        <i class="bi bi-arrow-left me-1"></i>Voltar para Marcas
+    </a>
+    <h2 class="fw-bold mb-1">Nova Marca</h2>
+    <p class="text-muted mb-4">Preencha os dados abaixo para cadastrar.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 col-xl-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Nome" class="form-label fw-semibold small mb-1">Nome da Marca <span class="text-danger">*</span></label>
+                        <input asp-for="Nome" class="form-control form-control-sm bg-light" placeholder="Ex: Nike" autofocus />
+                        <span asp-validation-for="Nome" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end align-items-center gap-3 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-link text-muted text-decoration-none px-3">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success px-4 shadow-sm" style="background-color: #2e7d32; border-color: #2e7d32;">
+                            <i class="bi bi-save me-1"></i>Salvar Marca
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

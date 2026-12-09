@@ -1,7 +1,6 @@
 @model HotelSistema.Web.Models.CondicaoPagamentoViewModel
 @{
     ViewData["Title"] = "Editar Condição de Pagamento";
-    var formasLista = (ViewBag.FormasPagamentoLista as IEnumerable<HotelSistema.Model.Entities.FormaPagamento>) ?? Enumerable.Empty<HotelSistema.Model.Entities.FormaPagamento>();
 }
 
 <div class="mb-3">
@@ -65,16 +64,6 @@
                     <!-- PARCELAS -->
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 pt-2 border-top">
                         <span class="text-uppercase fw-bold small text-secondary" style="letter-spacing: 0.5px;">Parcelas</span>
-                        <div class="d-flex align-items-center gap-2">
-                            <label for="selReplicarForma" class="small text-muted mb-0 text-nowrap">Aplicar em todas:</label>
-                            <select id="selReplicarForma" class="form-select form-select-sm bg-light" style="min-width: 200px;">
-                                <option value="">Selecione para replicar...</option>
-                                @foreach (var fp in formasLista)
-                                {
-                                    <option value="@fp.Id">@fp.Descricao</option>
-                                }
-                            </select>
-                        </div>
                     </div>
 
                     <div class="table-responsive border rounded-3 mb-2">
@@ -84,7 +73,6 @@
                                     <th style="width: 80px;" class="text-center">Parcela</th>
                                     <th style="width: 150px;" class="text-end">Percentual (%)</th>
                                     <th style="width: 130px;" class="text-end">Dias</th>
-                                    <th>Forma de Pagamento</th>
                                 </tr>
                             </thead>
                             <tbody id="corpoParcelas">
@@ -111,52 +99,13 @@
     </div>
 </div>
 
-<!-- MODAL: NOVA FORMA DE PAGAMENTO -->
-<div class="modal fade" id="modalNovaFormaPagamento" tabindex="-1" aria-labelledby="modalNovaFormaPagamentoLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold" id="modalNovaFormaPagamentoLabel">
-                    <i class="bi bi-cash-coin me-2"></i>Nova Forma de Pagamento
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
-            </div>
-            <div class="modal-body p-4">
-                <div id="modalFormaPagamentoErro" class="alert alert-danger d-none py-2" role="alert"></div>
-
-                <div class="mb-3">
-                    <label for="modalFormaPagamentoDescricao" class="form-label fw-semibold small mb-1">Descrição da Forma de Pagamento <span class="text-danger">*</span></label>
-                    <input type="text" id="modalFormaPagamentoDescricao" class="form-control form-control-sm bg-light" maxlength="100" placeholder="Ex: PIX, Boleto, Dinheiro" />
-                </div>
-
-                <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" role="switch" id="modalFormaPagamentoAtivo" checked />
-                    <label class="form-check-label fw-semibold small" for="modalFormaPagamentoAtivo">
-                        Cadastro Ativo no Sistema
-                    </label>
-                </div>
-            </div>
-            <div class="modal-footer bg-light border-top-0">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-primary btn-sm px-4" id="btnSalvarFormaPagamentoModal">
-                    <span class="spinner-border spinner-border-sm d-none me-1" id="spinnerFormaPagamento" role="status"></span>
-                    <i class="bi bi-save me-1"></i>Salvar
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
     <script>
-        let formasPagamento = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(formasLista.Select(f => new { id = f.Id, descricao = f.Descricao })));
         let parcelas = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Parcelas ?? new List<HotelSistema.Web.Models.CondicaoParcelaViewModel>()));
-        let indiceParcelaAlvoForma = null;
 
         const inpQtdParcelas = document.getElementById('inpQtdParcelas');
         const corpoParcelas = document.getElementById('corpoParcelas');
-        const selReplicarForma = document.getElementById('selReplicarForma');
         const lblTotalPercentual = document.getElementById('lblTotalPercentual');
         const avisoParcelas = document.getElementById('avisoParcelas');
         const inpParcelasJson = document.getElementById('ParcelasJson');
@@ -166,8 +115,7 @@
             parcelas = (parcelas || []).map((p, idx) => ({
                 NumeroParcela: p.NumeroParcela ?? p.numeroParcela ?? (idx + 1),
                 Percentual: Number(p.Percentual ?? p.percentual ?? 0),
-                DiasVencimento: parseInt(p.DiasVencimento ?? p.diasVencimento ?? ((idx + 1) * 30)) || 0,
-                IdFormaPagamento: parseInt(p.IdFormaPagamento ?? p.idFormaPagamento) || null
+                DiasVencimento: parseInt(p.DiasVencimento ?? p.diasVencimento ?? ((idx + 1) * 30)) || 0
             }));
             if (parcelas.length === 0) {
                 gerarParcelasPorQuantidade(parseInt(inpQtdParcelas.value) || 1);
@@ -178,7 +126,6 @@
             qtd = Math.max(1, Math.min(120, qtd || 1));
             const percBase = Math.floor((10000 / qtd)) / 100;
             let acum = 0;
-            const formaReplicada = parseInt(selReplicarForma?.value) || null;
             const novas = [];
 
             for (let i = 1; i <= qtd; i++) {
@@ -188,8 +135,7 @@
                 novas.push({
                     NumeroParcela: i,
                     Percentual: perc,
-                    DiasVencimento: anterior ? anterior.DiasVencimento : (i * 30),
-                    IdFormaPagamento: formaReplicada || (anterior ? anterior.IdFormaPagamento : null)
+                    DiasVencimento: anterior ? anterior.DiasVencimento : (i * 30)
                 });
             }
             parcelas = novas;
@@ -250,36 +196,7 @@
                 });
                 tdDias.appendChild(inpDias);
 
-                const tdForma = document.createElement('td');
-                const grp = document.createElement('div');
-                grp.className = 'input-group input-group-sm flex-nowrap';
-
-                const sel = document.createElement('select');
-                sel.className = 'form-select form-select-sm bg-light';
-                sel.add(new Option('Selecione...', ''));
-                formasPagamento.forEach(fp => {
-                    const opt = new Option(fp.descricao, fp.id, false, Number(p.IdFormaPagamento) === Number(fp.id));
-                    sel.add(opt);
-                });
-                sel.addEventListener('change', function () {
-                    parcelas[idx].IdFormaPagamento = parseInt(this.value) || null;
-                    inpParcelasJson.value = JSON.stringify(parcelas);
-                });
-
-                const btnNovo = document.createElement('button');
-                btnNovo.type = 'button';
-                btnNovo.className = 'btn btn-sm btn-success text-nowrap px-2';
-                btnNovo.innerHTML = '<i class="bi bi-plus-lg me-1"></i>Novo';
-                btnNovo.addEventListener('click', function () {
-                    indiceParcelaAlvoForma = idx;
-                    const modalEl = document.getElementById('modalNovaFormaPagamento');
-                    (bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl)).show();
-                });
-
-                grp.append(sel, btnNovo);
-                tdForma.appendChild(grp);
-
-                tr.append(tdNum, tdPerc, tdDias, tdForma);
+                tr.append(tdNum, tdPerc, tdDias);
                 corpoParcelas.appendChild(tr);
             });
 
@@ -294,84 +211,12 @@
             if (v >= 1 && v <= 120) gerarParcelasPorQuantidade(v);
         });
 
-        selReplicarForma?.addEventListener('change', function () {
-            const idForma = parseInt(this.value) || null;
-            if (!idForma) return;
-            parcelas.forEach(p => { p.IdFormaPagamento = idForma; });
-            renderizarParcelas();
-        });
-
         formCondicao?.addEventListener('submit', function (e) {
             if (!atualizarTotalPercentual()) {
                 e.preventDefault();
                 avisoParcelas.textContent = 'A soma dos percentuais das parcelas deve fechar exatamente 100,00%.';
                 avisoParcelas.classList.remove('d-none');
             }
-        });
-
-        // Modal Nova Forma de Pagamento
-        const modalNovaFormaEl = document.getElementById('modalNovaFormaPagamento');
-        const btnSalvarFormaModal = document.getElementById('btnSalvarFormaPagamentoModal');
-        const modalFormaErro = document.getElementById('modalFormaPagamentoErro');
-        const spinnerForma = document.getElementById('spinnerFormaPagamento');
-
-        modalNovaFormaEl?.addEventListener('shown.bs.modal', function () {
-            modalFormaErro?.classList.add('d-none');
-            document.getElementById('modalFormaPagamentoDescricao')?.focus();
-        });
-
-        btnSalvarFormaModal?.addEventListener('click', function () {
-            const inpDesc = document.getElementById('modalFormaPagamentoDescricao');
-            const chkAtivo = document.getElementById('modalFormaPagamentoAtivo');
-            const descricao = inpDesc?.value?.trim() || '';
-            const ativo = chkAtivo ? chkAtivo.checked : true;
-
-            if (!descricao) {
-                modalFormaErro.textContent = 'Informe a descrição da forma de pagamento.';
-                modalFormaErro.classList.remove('d-none');
-                inpDesc?.focus();
-                return;
-            }
-
-            modalFormaErro.classList.add('d-none');
-            spinnerForma?.classList.remove('d-none');
-            btnSalvarFormaModal.disabled = true;
-
-            fetch('@Url.Action("CriarFormaPagamentoAjax", "FormasPagamento")', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ descricao: descricao, ativo: ativo })
-            })
-            .then(r => r.json())
-            .then(data => {
-                if (data.sucesso) {
-                    if (data.ativo) {
-                        formasPagamento.push({ id: data.id, descricao: data.descricao });
-                        if (selReplicarForma) {
-                            selReplicarForma.add(new Option(data.descricao, data.id));
-                        }
-                        if (indiceParcelaAlvoForma !== null && parcelas[indiceParcelaAlvoForma]) {
-                            parcelas[indiceParcelaAlvoForma].IdFormaPagamento = data.id;
-                        }
-                        renderizarParcelas();
-                    }
-                    if (inpDesc) inpDesc.value = '';
-                    if (chkAtivo) chkAtivo.checked = true;
-                    indiceParcelaAlvoForma = null;
-                    (bootstrap.Modal.getInstance(modalNovaFormaEl) || new bootstrap.Modal(modalNovaFormaEl)).hide();
-                } else {
-                    modalFormaErro.textContent = data.mensagem || 'Erro ao cadastrar forma de pagamento.';
-                    modalFormaErro.classList.remove('d-none');
-                }
-            })
-            .catch(() => {
-                modalFormaErro.textContent = 'Erro ao comunicar com o servidor.';
-                modalFormaErro.classList.remove('d-none');
-            })
-            .finally(() => {
-                spinnerForma?.classList.add('d-none');
-                btnSalvarFormaModal.disabled = false;
-            });
         });
 
         normalizarParcelasIniciais();

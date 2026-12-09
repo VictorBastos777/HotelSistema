@@ -93,14 +93,25 @@ namespace HotelSistema.BLL.Services
             if (itens == null || !itens.Any())
                 throw new Exception("A compra deve conter pelo menos um produto adicionado.");
 
-            var notaExistente = await _context.Nfes
-                .Include(n => n.Fornecedor)
-                .FirstOrDefaultAsync(n => n.Numero == nfe.Numero);
+            ValidarValoresNaoNegativos(nfe);
+
+            foreach (var item in itens)
+            {
+                if ((item.Quantidade ?? 0m) <= 0)
+                    throw new Exception("A quantidade de todos os produtos deve ser maior que zero.");
+                if ((item.ValorUnitario ?? 0m) < 0)
+                    throw new Exception("O preço unitário dos produtos não pode ser negativo.");
+                if ((item.ValorDesconto ?? 0m) < 0)
+                    throw new Exception("O desconto dos produtos não pode ser negativo.");
+            }
+
+            // A NF-e é identificada pela chave completa (modelo, série, número e fornecedor)
+            var notaExistente = await ObterPorChaveCompostaAsync(nfe.Modelo, nfe.Serie, nfe.Numero, nfe.FornCodigo);
 
             if (notaExistente != null)
             {
                 var nomeForn = notaExistente.Fornecedor?.RazaoSocial ?? $"Fornecedor #{notaExistente.FornCodigo}";
-                throw new Exception($"A NF-e Nº {nfe.Numero} já foi lançada no sistema ({nomeForn}).");
+                throw new Exception($"A NF-e Nº {nfe.Numero} (série {nfe.Serie}, modelo {nfe.Modelo}) já foi lançada no sistema ({nomeForn}).");
             }
 
             // 1. Vincular e registrar itens da NF-e e atualizar estoque
@@ -141,80 +152,11 @@ namespace HotelSistema.BLL.Services
             }
 
             // 2. Calcular valor total da nota
-            decimal totalNota = totalItens 
-                + (nfe.ValorFrete ?? 0m) 
-                + (nfe.ValorSeguro ?? 0m) 
-                + (nfe.OutrasDespAcessorias ?? 0m) 
-                - (nfe.ValorDesconto ?? 0m);
-
-            if (totalNota < 0) totalNota = 0m;
+            decimal totalNota = CalcularTotalNota(totalItens, nfe);
 
             // 3. Gerar Contas a Pagar baseado na Condição de Pagamento
-            var dataBase = nfe.DataEmissao ?? DateTime.Today;
-            if (nfe.IdCondPagamento.HasValue && nfe.IdCondPagamento.Value > 0)
-            {
-                var parcelasConfig = await _context.CondicoesPagamentoParcelas
-                    .Where(p => p.IdCondPagamento == nfe.IdCondPagamento.Value)
-                    .OrderBy(p => p.NumeroParcela)
-                    .ToListAsync();
-
-                if (parcelasConfig.Any())
-                {
-                    decimal valorAcumulado = 0m;
-                    for (int i = 0; i < parcelasConfig.Count; i++)
-                    {
-                        var cfg = parcelasConfig[i];
-                        decimal valorParcela;
-                        if (i == parcelasConfig.Count - 1)
-                        {
-                            valorParcela = totalNota - valorAcumulado;
-                        }
-                        else
-                        {
-                            valorParcela = Math.Round(totalNota * (cfg.Percentual / 100m), 2);
-                            valorAcumulado += valorParcela;
-                        }
-
-                        nfe.ContasPagar.Add(new ContasPagar
-                        {
-                            Modelo = nfe.Modelo,
-                            Serie = nfe.Serie,
-                            Numero = nfe.Numero,
-                            FornCodigo = nfe.FornCodigo,
-                            Parcela = cfg.NumeroParcela > 0 ? cfg.NumeroParcela : (i + 1),
-                            Vencimento = dataBase.AddDays(cfg.DiasVencimento),
-                            Valor = valorParcela
-                        });
-                    }
-                }
-                else
-                {
-                    // Sem parcelas cadastradas: parcela única à vista
-                    nfe.ContasPagar.Add(new ContasPagar
-                    {
-                        Modelo = nfe.Modelo,
-                        Serie = nfe.Serie,
-                        Numero = nfe.Numero,
-                        FornCodigo = nfe.FornCodigo,
-                        Parcela = 1,
-                        Vencimento = dataBase,
-                        Valor = totalNota
-                    });
-                }
-            }
-            else if (totalNota > 0)
-            {
-                nfe.ContasPagar.Add(new ContasPagar
-                {
-                    Modelo = nfe.Modelo,
-                    Serie = nfe.Serie,
-                    Numero = nfe.Numero,
-                    FornCodigo = nfe.FornCodigo,
-                    Parcela = 1,
-                    Vencimento = dataBase,
-                    Valor = totalNota
-                });
-            }
+            foreach (var conta in await GerarContasPagarAsync(nfe, totalNota))
+                nfe.ContasPagar.Add(conta);
 
             _context.Nfes.Add(nfe);
             await _context.SaveChangesAsync();
@@ -239,11 +181,16 @@ namespace HotelSistema.BLL.Services
             if (nfe.DataEntrada.Value.Date > hoje)
                 throw new Exception("A data de entrada/chegada não pode ser maior que a data atual.");
 
-            var existente = await _context.Nfes.FirstOrDefaultAsync(n =>
-                n.Modelo == nfe.Modelo &&
-                n.Serie == nfe.Serie &&
-                n.Numero == nfe.Numero &&
-                n.FornCodigo == nfe.FornCodigo);
+            ValidarValoresNaoNegativos(nfe);
+
+            var existente = await _context.Nfes
+                .Include(n => n.ProdutosNfe)
+                .Include(n => n.ContasPagar)
+                .FirstOrDefaultAsync(n =>
+                    n.Modelo == nfe.Modelo &&
+                    n.Serie == nfe.Serie &&
+                    n.Numero == nfe.Numero &&
+                    n.FornCodigo == nfe.FornCodigo);
 
             if (existente == null)
             {
@@ -251,7 +198,23 @@ namespace HotelSistema.BLL.Services
             }
 
             _context.Entry(existente).CurrentValues.SetValues(nfe);
+
+            // Valores, condição ou data de emissão podem ter mudado: refaz o Contas a Pagar
+            // com o total atualizado (os itens não são editáveis nesta tela)
+            decimal totalItens = existente.ProdutosNfe.Sum(i =>
+                Math.Max(0, ((i.Quantidade ?? 0m) * (i.ValorUnitario ?? 0m)) - (i.ValorDesconto ?? 0m)));
+            decimal totalNota = CalcularTotalNota(totalItens, existente);
+
+            var novasContas = await GerarContasPagarAsync(existente, totalNota);
+
+            // As parcelas novas usam a mesma chave das antigas: apaga primeiro e grava depois,
+            // tudo na mesma transação
+            await using var transacao = await _context.Database.BeginTransactionAsync();
+            _context.ContasPagar.RemoveRange(existente.ContasPagar);
             await _context.SaveChangesAsync();
+            _context.ContasPagar.AddRange(novasContas);
+            await _context.SaveChangesAsync();
+            await transacao.CommitAsync();
         }
 
         public async Task RemoverAsync(int modelo, int serie, int numero, int fornCodigo)
@@ -285,6 +248,9 @@ namespace HotelSistema.BLL.Services
                 }
             }
 
+            // Exclusão e recálculo do custo na mesma transação: se algo falhar, nada é apagado
+            await using var transacao = await _context.Database.BeginTransactionAsync();
+
             _context.ProdutosNfe.RemoveRange(nfe.ProdutosNfe);
             _context.ContasPagar.RemoveRange(nfe.ContasPagar);
             _context.Nfes.Remove(nfe);
@@ -300,7 +266,7 @@ namespace HotelSistema.BLL.Services
                 var comprasRestantes = await _context.ProdutosNfe
                     .Include(pn => pn.Nfe)
                     .Where(pn => pn.ProdCodigo == prodId)
-                    .OrderBy(pn => pn.Nfe!.DataEntrada)
+                    .OrderBy(pn => pn.Nfe!.DataSaida) // DataEntrada é [NotMapped]: a coluna gravada é nfe_data_saida
                     .ThenBy(pn => pn.Numero)
                     .ToListAsync();
 
@@ -337,7 +303,91 @@ namespace HotelSistema.BLL.Services
             }
 
             await _context.SaveChangesAsync();
+            await transacao.CommitAsync();
         }
+
+        private static decimal CalcularTotalNota(decimal totalItens, Nfe nfe)
+        {
+            decimal totalNota = totalItens
+                + (nfe.ValorFrete ?? 0m)
+                + (nfe.ValorSeguro ?? 0m)
+                + (nfe.OutrasDespAcessorias ?? 0m)
+                - (nfe.ValorDesconto ?? 0m);
+
+            return totalNota < 0 ? 0m : totalNota;
+        }
+
+        private static void ValidarValoresNaoNegativos(Nfe nfe)
+        {
+            if ((nfe.ValorFrete ?? 0m) < 0)
+                throw new Exception("O valor do frete não pode ser negativo.");
+            if ((nfe.ValorSeguro ?? 0m) < 0)
+                throw new Exception("O valor do seguro não pode ser negativo.");
+            if ((nfe.ValorDesconto ?? 0m) < 0)
+                throw new Exception("O desconto da nota não pode ser negativo.");
+            if ((nfe.OutrasDespAcessorias ?? 0m) < 0)
+                throw new Exception("O valor de outras despesas não pode ser negativo.");
+        }
+
+        // Gera as parcelas do Contas a Pagar a partir da condição de pagamento.
+        // Vencimento = data de emissão + dias da parcela; valor = total x percentual,
+        // e a última parcela recebe a diferença do arredondamento.
+        // Nota com total zero não gera contas a pagar.
+        private async Task<List<ContasPagar>> GerarContasPagarAsync(Nfe nfe, decimal totalNota)
+        {
+            var contas = new List<ContasPagar>();
+            if (totalNota <= 0) return contas;
+
+            var dataBase = nfe.DataEmissao ?? DateTime.Today;
+
+            var parcelasConfig = new List<CondicaoPagamentoParcela>();
+            if (nfe.IdCondPagamento.HasValue && nfe.IdCondPagamento.Value > 0)
+            {
+                parcelasConfig = await _context.CondicoesPagamentoParcelas
+                    .Where(p => p.IdCondPagamento == nfe.IdCondPagamento.Value)
+                    .OrderBy(p => p.NumeroParcela)
+                    .ToListAsync();
+            }
+
+            if (!parcelasConfig.Any())
+            {
+                // Sem condição ou sem parcelas cadastradas: parcela única à vista
+                contas.Add(NovaConta(nfe, 1, dataBase, totalNota));
+                return contas;
+            }
+
+            decimal valorAcumulado = 0m;
+            for (int i = 0; i < parcelasConfig.Count; i++)
+            {
+                var cfg = parcelasConfig[i];
+                decimal valorParcela;
+                if (i == parcelasConfig.Count - 1)
+                {
+                    valorParcela = totalNota - valorAcumulado;
+                }
+                else
+                {
+                    valorParcela = Math.Round(totalNota * (cfg.Percentual / 100m), 2);
+                    valorAcumulado += valorParcela;
+                }
+
+                contas.Add(NovaConta(nfe, cfg.NumeroParcela > 0 ? cfg.NumeroParcela : (i + 1),
+                    dataBase.AddDays(cfg.DiasVencimento), valorParcela));
+            }
+
+            return contas;
+        }
+
+        private static ContasPagar NovaConta(Nfe nfe, int parcela, DateTime vencimento, decimal valor) => new ContasPagar
+        {
+            Modelo = nfe.Modelo,
+            Serie = nfe.Serie,
+            Numero = nfe.Numero,
+            FornCodigo = nfe.FornCodigo,
+            Parcela = parcela,
+            Vencimento = vencimento,
+            Valor = valor
+        };
 
         public async Task<IEnumerable<Produto>> ObterProdutosAsync()
         {

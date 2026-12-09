@@ -103,6 +103,12 @@ namespace HotelSistema.BLL.Services
                 throw new Exception("Não é possível excluir esta forma de pagamento pois existem compras (NF-e) vinculadas a ela.");
             }
 
+            // A forma de pagamento não fica mais nas parcelas da condição; limpa referências
+            // antigas gravadas antes dessa mudança para não violar a chave estrangeira.
+            await _context.CondicoesPagamentoParcelas
+                .Where(p => p.IdFormaPagamento == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.IdFormaPagamento, (int?)null));
+
             _context.FormasPagamento.Remove(formaPagamento);
             await _context.SaveChangesAsync();
         }

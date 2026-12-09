@@ -205,28 +205,33 @@
                 <h5 class="fw-bold mb-2"><i class="bi bi-cash-stack me-2 text-primary"></i>Valores adicionais & Despesas</h5>
 
                 <div class="row g-2">
-                    <div class="col-md-3">
+                    <div class="col-md">
                         <label asp-for="ValorFrete" class="form-label fw-semibold small mb-1">Frete</label>
-                        <input asp-for="ValorFrete" id="inpFrete" class="form-control form-control-sm bg-light text-end" type="number" step="0.01" placeholder="0,00" />
+                        <input asp-for="ValorFrete" id="inpFrete" class="form-control form-control-sm bg-light text-end" type="number" step="0.01" min="0" placeholder="0,00" />
                         <span asp-validation-for="ValorFrete" class="text-danger small"></span>
                     </div>
 
-                    <div class="col-md-3">
+                    <div class="col-md">
                         <label asp-for="ValorSeguro" class="form-label fw-semibold small mb-1">Seguro</label>
-                        <input asp-for="ValorSeguro" id="inpSeguro" class="form-control form-control-sm bg-light text-end" type="number" step="0.01" placeholder="0,00" />
+                        <input asp-for="ValorSeguro" id="inpSeguro" class="form-control form-control-sm bg-light text-end" type="number" step="0.01" min="0" placeholder="0,00" />
                         <span asp-validation-for="ValorSeguro" class="text-danger small"></span>
                     </div>
 
-                    <div class="col-md-3">
+                    <div class="col-md">
                         <label asp-for="ValorDesconto" class="form-label fw-semibold small mb-1">Desconto da Nota</label>
-                        <input asp-for="ValorDesconto" id="inpDescontoGeral" class="form-control form-control-sm bg-light text-end" type="number" step="0.01" placeholder="0,00" />
+                        <input asp-for="ValorDesconto" id="inpDescontoGeral" class="form-control form-control-sm bg-light text-end" type="number" step="0.01" min="0" placeholder="0,00" />
                         <span asp-validation-for="ValorDesconto" class="text-danger small"></span>
                     </div>
 
-                    <div class="col-md-3">
+                    <div class="col-md">
                         <label asp-for="OutrasDespAcessorias" class="form-label fw-semibold small mb-1">Outras despesas</label>
-                        <input asp-for="OutrasDespAcessorias" id="inpOutras" class="form-control form-control-sm bg-light text-end" type="number" step="0.01" placeholder="0,00" />
+                        <input asp-for="OutrasDespAcessorias" id="inpOutras" class="form-control form-control-sm bg-light text-end" type="number" step="0.01" min="0" placeholder="0,00" />
                         <span asp-validation-for="OutrasDespAcessorias" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md">
+                        <label for="txtTotalNfe" class="form-label fw-semibold small mb-1">Total NF-e (automático)</label>
+                        <input id="txtTotalNfe" class="form-control form-control-sm bg-light text-end fw-bold text-success" type="text" readonly tabindex="-1" value="0,00" />
                     </div>
                 </div>
             </div>
@@ -315,6 +320,35 @@
                         </div>
                         <span asp-validation-for="IdCondPagamento" class="text-danger small"></span>
                     </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 6. PRÉVIA DAS PARCELAS (CONTAS A PAGAR)    -->
+            <!-- ========================================== -->
+            <div class="mb-3">
+                <h5 class="fw-bold mb-2"><i class="bi bi-calendar3 me-2 text-primary"></i>Prévia das parcelas (contas a pagar)</h5>
+
+                <div class="table-responsive border rounded-3">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr class="small text-muted">
+                                <th style="width: 90px;">Parcela</th>
+                                <th style="width: 90px;">Dias</th>
+                                <th style="width: 130px;">Vencimento</th>
+                                <th style="width: 120px;" class="text-end">Percentual</th>
+                                <th>Forma de pagamento</th>
+                                <th style="width: 160px;" class="text-end">Valor da parcela</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyPreviaParcelas">
+                            <tr>
+                                <td colspan="6" class="text-center text-muted small py-3">
+                                    Selecione a condição de pagamento, a data de emissão e adicione os produtos para visualizar as parcelas.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
@@ -827,16 +861,62 @@
         const resumoTotalGeral = document.getElementById('resumoTotalGeral');
         const formCompra = document.getElementById('formCompra');
 
+        // Arredonda "meio para cima" sem o erro de ponto flutuante do JS
+        // (ex.: 0.5 * 2.01 = 1.0049999... no JS, mas o valor real é 1,005 -> 1,01, igual ao servidor)
+        function arredondar(valor, casas) {
+            const fator = Math.pow(10, casas);
+            return Math.round(Number((Number(valor || 0) * fator).toPrecision(15))) / fator;
+        }
+
         function formatarMoeda(valor) {
-            return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            return arredondar(valor, 2).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        // ------------------------------------------------------------------
+        // Aritmética exata (como o decimal do C#): os valores viram inteiros
+        // em unidades de 0,00001 (qtd tem 3 casas x preço 2 casas = 5 casas).
+        // Evita o erro acumulado do ponto flutuante nos totais e parcelas.
+        // ------------------------------------------------------------------
+        const UNIDADES_POR_CENTAVO = 1000n; // 0,01 = 1000 unidades de 0,00001
+
+        function paraUnidades(valor, casas) {
+            // valor já com no máximo "casas" casas decimais
+            const inteiro = BigInt(Math.round(Number((Number(valor || 0) * Math.pow(10, casas)).toPrecision(15))));
+            return inteiro * (100000n / (10n ** BigInt(casas)));
+        }
+
+        function subtotalItemUnidades(item) {
+            const qtd = BigInt(Math.round(Number((Number(item.Quantidade || 0) * 1000).toPrecision(15))));     // 0,001
+            const preco = BigInt(Math.round(Number((Number(item.ValorUnitario || 0) * 100).toPrecision(15)))); // 0,01
+            const sub = qtd * preco - paraUnidades(item.ValorDesconto || 0, 2);
+            return sub > 0n ? sub : 0n;
+        }
+
+        // Unidades -> centavos, meio para cima (igual ao ToString("N2") do C#)
+        function unidadesParaCentavos(u) {
+            const neg = u < 0n; const x = neg ? -u : u;
+            const c = (x + UNIDADES_POR_CENTAVO / 2n) / UNIDADES_POR_CENTAVO;
+            return neg ? -c : c;
+        }
+
+        function formatarUnidades(u) {
+            return formatarMoeda(Number(unidadesParaCentavos(u)) / 100);
+        }
+
+        // Unidades -> centavos com arredondamento bancário (igual ao Math.Round do C#)
+        function arredondarCentavosBancario(numerador, denominador) {
+            // numerador/denominador em centavos, ambos >= 0
+            let q = numerador / denominador; const r = numerador % denominador;
+            if (r * 2n > denominador || (r * 2n === denominador && q % 2n === 1n)) q += 1n;
+            return q;
         }
 
         function calcularSubtotalLinha() {
             const qtd = parseFloat(txtQtd.value) || 0;
             const preco = parseFloat(txtPrecoUnit.value) || 0;
             const desc = parseFloat(txtDescontoItem.value) || 0;
-            const subtotal = Math.max(0, (qtd * preco) - desc);
-            txtSubtotalItem.value = subtotal.toFixed(2).replace('.', ',');
+            const subtotalUn = subtotalItemUnidades({ Quantidade: qtd, ValorUnitario: preco, ValorDesconto: desc });
+            txtSubtotalItem.value = (Number(unidadesParaCentavos(subtotalUn)) / 100).toFixed(2).replace('.', ',');
         }
 
         // Quando muda o produto selecionado
@@ -869,21 +949,28 @@
                 return;
             }
 
-            const qtd = parseFloat(txtQtd.value);
+            // Normaliza para as casas decimais dos campos (qtd 3, valores 2)
+            const qtd = arredondar(parseFloat(txtQtd.value), 3);
             if (!qtd || qtd <= 0) {
                 alert('Informe uma quantidade válida maior que zero.');
                 txtQtd.focus();
                 return;
             }
 
-            const precoUnit = parseFloat(txtPrecoUnit.value);
+            const precoUnitDigitado = parseFloat(txtPrecoUnit.value);
+            const precoUnit = isNaN(precoUnitDigitado) ? NaN : arredondar(precoUnitDigitado, 2);
             if (isNaN(precoUnit) || precoUnit < 0) {
                 alert('Informe um preço unitário válido.');
                 txtPrecoUnit.focus();
                 return;
             }
 
-            const desc = parseFloat(txtDescontoItem.value) || 0;
+            const desc = arredondar(parseFloat(txtDescontoItem.value) || 0, 2);
+            if (desc < 0) {
+                alert('O desconto do item não pode ser negativo.');
+                txtDescontoItem.focus();
+                return;
+            }
             const opt = selProduto.options[selProduto.selectedIndex];
             const descricao = opt.getAttribute('data-descricao') || '';
             const unidade = opt.getAttribute('data-unidade') || 'UN';
@@ -892,9 +979,9 @@
             const indexExistente = itens.findIndex(i => i.ProdCodigo === prodCodigo);
             if (indexExistente >= 0) {
                 if (confirm(`O produto "${descricao}" já foi adicionado. Deseja somar a quantidade?`)) {
-                    itens[indexExistente].Quantidade = parseFloat(itens[indexExistente].Quantidade) + qtd;
+                    itens[indexExistente].Quantidade = arredondar(parseFloat(itens[indexExistente].Quantidade) + qtd, 3);
                     itens[indexExistente].ValorUnitario = precoUnit;
-                    itens[indexExistente].ValorDesconto = parseFloat(itens[indexExistente].ValorDesconto || 0) + desc;
+                    itens[indexExistente].ValorDesconto = arredondar(parseFloat(itens[indexExistente].ValorDesconto || 0) + desc, 2);
                 } else {
                     return;
                 }
@@ -945,7 +1032,7 @@
                 badgeTotalItens.className = 'badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-semibold';
 
                 itens.forEach((item, index) => {
-                    const subtotal = Math.max(0, (item.Quantidade * item.ValorUnitario) - (item.ValorDesconto || 0));
+                    const subtotalUn = subtotalItemUnidades(item);
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
                         <td class="text-center">
@@ -959,6 +1046,10 @@
                             <input type="hidden" name="Itens[${index}].Quantidade" value="${item.Quantidade}" />
                             <input type="hidden" name="Itens[${index}].ValorUnitario" value="${item.ValorUnitario}" />
                             <input type="hidden" name="Itens[${index}].ValorDesconto" value="${item.ValorDesconto || 0}" />
+                            <!-- __Invariant: o ASP.NET lê estes valores com ponto decimal (independe do idioma do servidor) -->
+                            <input type="hidden" name="__Invariant" value="Itens[${index}].Quantidade" />
+                            <input type="hidden" name="__Invariant" value="Itens[${index}].ValorUnitario" />
+                            <input type="hidden" name="__Invariant" value="Itens[${index}].ValorDesconto" />
                         </td>
                         <td class="fw-bold text-muted">${item.ProdCodigo}</td>
                         <td class="fw-semibold text-dark">${item.DescricaoProduto}</td>
@@ -966,7 +1057,7 @@
                         <td class="text-end fw-semibold">${Number(item.Quantidade).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 3 })}</td>
                         <td class="text-end">${formatarMoeda(item.ValorUnitario)}</td>
                         <td class="text-end text-muted">${formatarMoeda(item.ValorDesconto || 0)}</td>
-                        <td class="text-end fw-bold text-success">${formatarMoeda(subtotal)}</td>
+                        <td class="text-end fw-bold text-success">${formatarUnidades(subtotalUn)}</td>
                     `;
                     corpoTabelaItens.appendChild(tr);
                 });
@@ -976,28 +1067,133 @@
         }
 
         function atualizarTotaisGerais() {
-            let totalProdutos = 0;
-            itens.forEach(item => {
-                totalProdutos += Math.max(0, (item.Quantidade * item.ValorUnitario) - (item.ValorDesconto || 0));
-            });
+            // Tudo em unidades exatas de 0,00001 (mesma conta do CompraService)
+            let totalProdutos = 0n;
+            itens.forEach(item => { totalProdutos += subtotalItemUnidades(item); });
 
-            const frete = parseFloat(inpFrete?.value) || 0;
-            const seguro = parseFloat(inpSeguro?.value) || 0;
-            const outras = parseFloat(inpOutras?.value) || 0;
-            const desconto = parseFloat(inpDescontoGeral?.value) || 0;
+            const frete = paraUnidades(parseFloat(inpFrete?.value) || 0, 2);
+            const seguro = paraUnidades(parseFloat(inpSeguro?.value) || 0, 2);
+            const outras = paraUnidades(parseFloat(inpOutras?.value) || 0, 2);
+            const desconto = paraUnidades(parseFloat(inpDescontoGeral?.value) || 0, 2);
 
-            const totalNota = Math.max(0, totalProdutos + frete + seguro + outras - desconto);
+            let totalNota = totalProdutos + frete + seguro + outras - desconto;
+            if (totalNota < 0n) totalNota = 0n;
 
-            resumoProdutos.textContent = formatarMoeda(totalProdutos);
-            resumoFreteSeguro.textContent = formatarMoeda(frete + seguro);
-            resumoOutras.textContent = formatarMoeda(outras);
-            resumoDesconto.textContent = formatarMoeda(desconto);
-            resumoTotalGeral.textContent = formatarMoeda(totalNota);
+            resumoProdutos.textContent = formatarUnidades(totalProdutos);
+            resumoFreteSeguro.textContent = formatarUnidades(frete + seguro);
+            resumoOutras.textContent = formatarUnidades(outras);
+            resumoDesconto.textContent = formatarUnidades(desconto);
+            resumoTotalGeral.textContent = formatarUnidades(totalNota);
+
+            totalNotaAtual = totalNota;
+            const txtTotalNfe = document.getElementById('txtTotalNfe');
+            if (txtTotalNfe) txtTotalNfe.value = (Number(unidadesParaCentavos(totalNota)) / 100).toFixed(2).replace('.', ',');
+            atualizarPreviaParcelas();
         }
 
         [inpFrete, inpSeguro, inpDescontoGeral, inpOutras].forEach(inp => {
             if (inp) inp.addEventListener('input', atualizarTotaisGerais);
         });
+
+        // ==========================================
+        // PRÉVIA DAS PARCELAS (CONTAS A PAGAR)
+        // Mesma regra do CompraService.AdicionarAsync:
+        // vencimento = data de emissão + dias; valor = total x percentual
+        // (arredondado como o C#), a última parcela recebe a diferença.
+        // ==========================================
+        var totalNotaAtual = 0n; // em unidades de 0,00001
+        var parcelasCondicaoAtual = null; // null = condição não carregada
+        const urlParcelasCondicao = '@Url.Action("ObterParcelasAjax", "CondicoesPagamento")';
+
+        function formatarDataBr(data) {
+            const d = String(data.getDate()).padStart(2, '0');
+            const m = String(data.getMonth() + 1).padStart(2, '0');
+            return `${d}/${m}/${data.getFullYear()}`;
+        }
+
+        function mensagemPrevia(texto) {
+            const tbody = document.getElementById('tbodyPreviaParcelas');
+            if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted small py-3">${texto}</td></tr>`;
+        }
+
+        function atualizarPreviaParcelas() {
+            const tbody = document.getElementById('tbodyPreviaParcelas');
+            if (!tbody) return;
+
+            const selCond = document.getElementById('IdCondPagamento');
+            const valEmissao = document.getElementById('DataEmissao')?.value || '';
+
+            if (!selCond?.value || !valEmissao || totalNotaAtual <= 0n) {
+                mensagemPrevia('Selecione a condição de pagamento, a data de emissão e adicione os produtos para visualizar as parcelas.');
+                return;
+            }
+            if (parcelasCondicaoAtual === null) {
+                mensagemPrevia('Carregando parcelas da condição de pagamento...');
+                return;
+            }
+
+            const selForma = document.getElementById('IdFormaPagamento');
+            const formaPadrao = selForma?.value ? selForma.options[selForma.selectedIndex].text : '-';
+
+            const [ano, mes, dia] = valEmissao.split('-').map(Number);
+
+            // Sem parcelas cadastradas na condição: parcela única à vista (igual ao service)
+            const config = parcelasCondicaoAtual.length > 0
+                ? parcelasCondicaoAtual
+                : [{ numeroParcela: 1, diasVencimento: 0, percentual: 100, formaPagamento: null }];
+
+            let acumulado = 0n;
+            tbody.innerHTML = config.map((p, i) => {
+                let valor;
+                if (i === config.length - 1) {
+                    valor = totalNotaAtual - acumulado;
+                } else {
+                    // Math.Round(total * percentual / 100, 2) do C#, em aritmética exata
+                    const perc = BigInt(Math.round(Number((Number(p.percentual) * 100).toPrecision(15)))); // 0,01%
+                    valor = arredondarCentavosBancario(totalNotaAtual * perc, 10000n * UNIDADES_POR_CENTAVO) * UNIDADES_POR_CENTAVO;
+                    acumulado += valor;
+                }
+                const vencimento = new Date(ano, mes - 1, dia + p.diasVencimento);
+                const numero = p.numeroParcela > 0 ? p.numeroParcela : i + 1;
+                return `
+                    <tr>
+                        <td class="fw-semibold">${numero}</td>
+                        <td>${p.diasVencimento}</td>
+                        <td>${formatarDataBr(vencimento)}</td>
+                        <td class="text-end">${Number(p.percentual).toFixed(2).replace('.', ',')}%</td>
+                        <td>${formaPadrao}</td>
+                        <td class="text-end fw-bold text-success">${formatarUnidades(valor)}</td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function carregarParcelasCondicao() {
+            const selCond = document.getElementById('IdCondPagamento');
+            parcelasCondicaoAtual = null;
+            if (!selCond?.value) {
+                atualizarPreviaParcelas();
+                return;
+            }
+            const idSelecionado = selCond.value;
+            atualizarPreviaParcelas();
+            fetch(`${urlParcelasCondicao}?id=${encodeURIComponent(idSelecionado)}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (selCond.value !== idSelecionado) return; // seleção mudou durante a requisição
+                    if (!data.sucesso) {
+                        mensagemPrevia(data.mensagem || 'Não foi possível carregar as parcelas da condição.');
+                        return;
+                    }
+                    parcelasCondicaoAtual = data.parcelas || [];
+                    atualizarPreviaParcelas();
+                })
+                .catch(() => mensagemPrevia('Não foi possível carregar as parcelas da condição.'));
+        }
+
+        document.getElementById('IdCondPagamento')?.addEventListener('change', carregarParcelasCondicao);
+        document.getElementById('IdFormaPagamento')?.addEventListener('change', atualizarPreviaParcelas);
+        ['input', 'change'].forEach(ev => document.getElementById('DataEmissao')?.addEventListener(ev, atualizarPreviaParcelas));
+        carregarParcelasCondicao();
 
         // ==========================================
         // VERIFICAÇÃO DE NF-e JÁ LANÇADA
@@ -1104,28 +1300,42 @@
 
         validarDatas();
 
+        // A NF-e é identificada por modelo + série + número + fornecedor
+        function chaveNfeAtual() {
+            return {
+                numero: parseInt(inpNumeroNfe?.value),
+                serie: parseInt(document.getElementById('Serie')?.value),
+                modelo: parseInt(document.getElementById('Modelo')?.value),
+                fornCodigo: parseInt(document.getElementById('FornCodigo')?.value)
+            };
+        }
+
         function verificarNumeroNfe() {
             if (!inpNumeroNfe) return;
-            const num = parseInt(inpNumeroNfe.value);
-            if (!num || num <= 0) {
+            const chave = chaveNfeAtual();
+            if (!chave.numero || chave.numero <= 0 || !chave.serie || !chave.modelo || !chave.fornCodigo) {
                 aplicarEstadoNfeDuplicada(false);
                 return;
             }
 
             // 1. Verificação instantânea na lista local carregada
-            const encontradaLocal = notasLancadas.find(n => Number(n.numero) === num);
+            const encontradaLocal = notasLancadas.find(n =>
+                Number(n.numero) === chave.numero && Number(n.serie) === chave.serie &&
+                Number(n.modelo) === chave.modelo && Number(n.fornCodigo) === chave.fornCodigo);
             if (encontradaLocal) {
-                aplicarEstadoNfeDuplicada(true, `Atenção: A NF-e Nº ${num} já foi lançada no sistema (${encontradaLocal.fornecedor}).`);
+                aplicarEstadoNfeDuplicada(true, `Atenção: A NF-e Nº ${chave.numero} (série ${chave.serie}, modelo ${chave.modelo}) já foi lançada no sistema (${encontradaLocal.fornecedor}).`);
                 return;
             }
 
             // 2. Verificação via servidor (AJAX) para garantir dados atualizados
             clearTimeout(timeoutVerificacaoNfe);
+            const chaveTexto = JSON.stringify(chave);
             timeoutVerificacaoNfe = setTimeout(() => {
-                fetch(`@Url.Action("VerificarNumeroNfe", "Compras")?numero=${encodeURIComponent(num)}`)
+                const params = new URLSearchParams({ numero: chave.numero, serie: chave.serie, modelo: chave.modelo, fornCodigo: chave.fornCodigo });
+                fetch(`@Url.Action("VerificarNumeroNfe", "Compras")?${params}`)
                     .then(r => r.json())
                     .then(data => {
-                        if (parseInt(inpNumeroNfe.value) === num) {
+                        if (JSON.stringify(chaveNfeAtual()) === chaveTexto) {
                             aplicarEstadoNfeDuplicada(!!data.existe, data.mensagem);
                         }
                     })
@@ -1134,9 +1344,11 @@
         }
 
         if (inpNumeroNfe) {
-            inpNumeroNfe.addEventListener('input', verificarNumeroNfe);
-            inpNumeroNfe.addEventListener('change', verificarNumeroNfe);
-            inpNumeroNfe.addEventListener('blur', verificarNumeroNfe);
+            ['input', 'change', 'blur'].forEach(ev => inpNumeroNfe.addEventListener(ev, verificarNumeroNfe));
+            ['Serie', 'Modelo', 'FornCodigo'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) ['input', 'change'].forEach(ev => el.addEventListener(ev, verificarNumeroNfe));
+            });
             verificarNumeroNfe();
         }
 

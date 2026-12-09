@@ -153,22 +153,22 @@
                 <div class="row g-2">
                     <div class="col-md-3">
                         <label asp-for="ValorFrete" class="form-label fw-semibold small mb-1">Frete</label>
-                        <input asp-for="ValorFrete" class="form-control form-control-sm bg-light" type="number" step="0.01" />
+                        <input asp-for="ValorFrete" class="form-control form-control-sm bg-light" type="number" step="0.01" min="0" />
                     </div>
 
                     <div class="col-md-3">
                         <label asp-for="ValorSeguro" class="form-label fw-semibold small mb-1">Seguro</label>
-                        <input asp-for="ValorSeguro" class="form-control form-control-sm bg-light" type="number" step="0.01" />
+                        <input asp-for="ValorSeguro" class="form-control form-control-sm bg-light" type="number" step="0.01" min="0" />
                     </div>
 
                     <div class="col-md-3">
                         <label asp-for="ValorDesconto" class="form-label fw-semibold small mb-1">Desconto</label>
-                        <input asp-for="ValorDesconto" class="form-control form-control-sm bg-light" type="number" step="0.01" />
+                        <input asp-for="ValorDesconto" class="form-control form-control-sm bg-light" type="number" step="0.01" min="0" />
                     </div>
 
                     <div class="col-md-3">
                         <label asp-for="OutrasDespAcessorias" class="form-label fw-semibold small mb-1">Outras despesas</label>
-                        <input asp-for="OutrasDespAcessorias" class="form-control form-control-sm bg-light" type="number" step="0.01" />
+                        <input asp-for="OutrasDespAcessorias" class="form-control form-control-sm bg-light" type="number" step="0.01" min="0" />
                     </div>
                 </div>
             </div>

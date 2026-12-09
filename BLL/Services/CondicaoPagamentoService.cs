@@ -22,7 +22,6 @@ namespace HotelSistema.BLL.Services
         {
             return await _context.CondicoesPagamento
                 .Include(c => c.Parcelas)
-                    .ThenInclude(p => p.FormaPagamento)
                 .OrderBy(c => c.Descricao)
                 .ToListAsync();
         }
@@ -31,7 +30,6 @@ namespace HotelSistema.BLL.Services
         {
             return await _context.CondicoesPagamento
                 .Include(c => c.Parcelas)
-                    .ThenInclude(p => p.FormaPagamento)
                 .FirstOrDefaultAsync(c => c.Id == id);
         }
 
@@ -103,8 +101,7 @@ namespace HotelSistema.BLL.Services
                     IdCondPagamento = existente.Id,
                     NumeroParcela = p.NumeroParcela,
                     Percentual = p.Percentual,
-                    DiasVencimento = p.DiasVencimento,
-                    IdFormaPagamento = p.IdFormaPagamento > 0 ? p.IdFormaPagamento : null
+                    DiasVencimento = p.DiasVencimento
                 });
             }
 
@@ -161,8 +158,7 @@ namespace HotelSistema.BLL.Services
                     {
                         NumeroParcela = i,
                         Percentual = perc,
-                        DiasVencimento = i * 30,
-                        IdFormaPagamento = null
+                        DiasVencimento = i * 30
                     });
                 }
             }
@@ -182,10 +178,8 @@ namespace HotelSistema.BLL.Services
                     {
                         throw new Exception($"Os dias da parcela {i + 1} não podem ser negativos.");
                     }
-                    if (listaOrdenada[i].IdFormaPagamento <= 0)
-                    {
-                        listaOrdenada[i].IdFormaPagamento = null;
-                    }
+                    // A forma de pagamento é escolhida na compra, não na parcela da condição
+                    listaOrdenada[i].IdFormaPagamento = null;
                     somaPercentual += listaOrdenada[i].Percentual;
                 }
 

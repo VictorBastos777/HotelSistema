@@ -129,7 +129,8 @@ namespace HotelSistema.Web.Models
 
         public decimal ValorTotalProdutos => Itens.Sum(i => i.Subtotal);
 
-        public decimal ValorTotalNota => ValorTotalProdutos + (ValorFrete ?? 0) + (ValorSeguro ?? 0) + (OutrasDespAcessorias ?? 0) - (ValorDesconto ?? 0);
+        // Nunca negativo: mesma regra do CompraService (desconto maior que a nota = total zero)
+        public decimal ValorTotalNota => Math.Max(0, ValorTotalProdutos + (ValorFrete ?? 0) + (ValorSeguro ?? 0) + (OutrasDespAcessorias ?? 0) - (ValorDesconto ?? 0));
 
         // ==========================================
         // 6. CONTAS A PAGAR / PARCELAS

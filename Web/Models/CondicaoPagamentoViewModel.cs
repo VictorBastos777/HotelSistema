@@ -8,8 +8,6 @@ namespace HotelSistema.Web.Models
         public int NumeroParcela { get; set; } = 1;
         public decimal Percentual { get; set; } = 100m;
         public int DiasVencimento { get; set; } = 30;
-        public int? IdFormaPagamento { get; set; }
-        public string? NomeFormaPagamento { get; set; }
     }
 
     public class CondicaoPagamentoViewModel

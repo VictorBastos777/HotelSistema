@@ -12,20 +12,10 @@ namespace HotelSistema.Web.Controllers
     public class CondicoesPagamentoController : Controller
     {
         private readonly ICondicaoPagamentoService _condicaoService;
-        private readonly IFormaPagamentoService _formaPagamentoService;
 
-        public CondicoesPagamentoController(
-            ICondicaoPagamentoService condicaoService,
-            IFormaPagamentoService formaPagamentoService)
+        public CondicoesPagamentoController(ICondicaoPagamentoService condicaoService)
         {
             _condicaoService = condicaoService;
-            _formaPagamentoService = formaPagamentoService;
-        }
-
-        private async Task CarregarFormasPagamentoAsync()
-        {
-            var formas = await _formaPagamentoService.ObterAtivosAsync();
-            ViewBag.FormasPagamentoLista = formas.ToList();
         }
 
         // GET: CondicoesPagamento
@@ -55,7 +45,6 @@ namespace HotelSistema.Web.Controllers
         // GET: CondicoesPagamento/Create
         public async Task<IActionResult> Create()
         {
-            await CarregarFormasPagamentoAsync();
             var model = new CondicaoPagamentoViewModel
             {
                 QtdParcelas = 1,
@@ -96,7 +85,6 @@ namespace HotelSistema.Web.Controllers
                 }
             }
 
-            await CarregarFormasPagamentoAsync();
             return View(viewModel);
         }
 
@@ -108,7 +96,6 @@ namespace HotelSistema.Web.Controllers
             var c = await _condicaoService.ObterPorIdAsync(id.Value);
             if (c == null) return NotFound();
 
-            await CarregarFormasPagamentoAsync();
             return View(MapearParaViewModel(c));
         }
 
@@ -135,7 +122,6 @@ namespace HotelSistema.Web.Controllers
                 }
             }
 
-            await CarregarFormasPagamentoAsync();
             return View(viewModel);
         }
 
@@ -166,6 +152,30 @@ namespace HotelSistema.Web.Controllers
                 TempData["Erro"] = ex.InnerException?.Message ?? ex.Message;
                 return RedirectToAction(nameof(Index));
             }
+        }
+
+        // GET: CondicoesPagamento/ObterParcelasAjax/5
+        [HttpGet]
+        public async Task<IActionResult> ObterParcelasAjax(int id)
+        {
+            var condicao = await _condicaoService.ObterPorIdAsync(id);
+            if (condicao == null)
+            {
+                return Json(new { sucesso = false, mensagem = "Condição de pagamento não encontrada." });
+            }
+
+            return Json(new
+            {
+                sucesso = true,
+                parcelas = condicao.Parcelas
+                    .OrderBy(p => p.NumeroParcela)
+                    .Select(p => new
+                    {
+                        numeroParcela = p.NumeroParcela,
+                        diasVencimento = p.DiasVencimento,
+                        percentual = p.Percentual
+                    })
+            });
         }
 
         // POST: CondicoesPagamento/CriarCondicaoPagamentoAjax
@@ -205,9 +215,7 @@ namespace HotelSistema.Web.Controllers
                 {
                     NumeroParcela = p.NumeroParcela,
                     Percentual = p.Percentual,
-                    DiasVencimento = p.DiasVencimento,
-                    IdFormaPagamento = p.IdFormaPagamento,
-                    NomeFormaPagamento = p.FormaPagamento?.Descricao ?? "-"
+                    DiasVencimento = p.DiasVencimento
                 })
                 .ToList() ?? new List<CondicaoParcelaViewModel>();
 
@@ -224,8 +232,7 @@ namespace HotelSistema.Web.Controllers
                     {
                         NumeroParcela = i,
                         Percentual = perc,
-                        DiasVencimento = i * 30,
-                        NomeFormaPagamento = "-"
+                        DiasVencimento = i * 30
                     });
                 }
             }
@@ -263,8 +270,7 @@ namespace HotelSistema.Web.Controllers
                 {
                     NumeroParcela = p.NumeroParcela > 0 ? p.NumeroParcela : (idx + 1),
                     Percentual = p.Percentual,
-                    DiasVencimento = p.DiasVencimento,
-                    IdFormaPagamento = p.IdFormaPagamento > 0 ? p.IdFormaPagamento : null
+                    DiasVencimento = p.DiasVencimento
                 })
                 .ToList();
 

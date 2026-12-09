@@ -1,0 +1,192 @@
+/* ==========================================================================
+   TEMA ESCURO
+   O Bootstrap 5.3 já adapta a maior parte dos componentes quando o <html>
+   recebe data-bs-theme="dark". Aqui ficam só os ajustes das classes e cores
+   fixas do sistema que o Bootstrap mantém claras no modo escuro.
+   ========================================================================== */
+
+/* ---------- Fundos claros fixos ---------- */
+[data-bs-theme="dark"] .bg-light,
+[data-bs-theme="dark"] .bg-light-subtle {
+    background-color: var(--bs-tertiary-bg) !important;
+}
+
+[data-bs-theme="dark"] .bg-white {
+    background-color: var(--bs-body-bg) !important;
+}
+
+/* O fundo da página (body.bg-light) fica no tom mais escuro;
+   cartões e campos ficam um tom acima para dar contraste */
+[data-bs-theme="dark"] body.bg-light {
+    background-color: var(--bs-body-bg) !important;
+}
+
+[data-bs-theme="dark"] .card {
+    --bs-card-bg: var(--bs-secondary-bg);
+}
+
+[data-bs-theme="dark"] .card .bg-light,
+[data-bs-theme="dark"] .modal .bg-light {
+    background-color: var(--bs-tertiary-bg) !important;
+}
+
+/* ---------- Textos escuros fixos ---------- */
+[data-bs-theme="dark"] .text-dark {
+    color: var(--bs-emphasis-color) !important;
+}
+
+/* ---------- Textos coloridos ----------
+   As cores fortes (text-primary, text-danger...) ficam escuras demais sobre
+   fundo escuro; no tema escuro usamos os tons claros do próprio Bootstrap. */
+[data-bs-theme="dark"] .text-primary { color: var(--bs-primary-text-emphasis) !important; }
+[data-bs-theme="dark"] .text-secondary { color: var(--bs-secondary-color) !important; }
+[data-bs-theme="dark"] .text-success { color: var(--bs-success-text-emphasis) !important; }
+[data-bs-theme="dark"] .text-danger { color: var(--bs-danger-text-emphasis) !important; }
+[data-bs-theme="dark"] .text-warning { color: var(--bs-warning-text-emphasis) !important; }
+[data-bs-theme="dark"] .text-info { color: var(--bs-info-text-emphasis) !important; }
+
+/* Selos com fundo claro e texto escuro continuam com texto escuro */
+[data-bs-theme="dark"] .bg-info.text-dark,
+[data-bs-theme="dark"] .bg-warning.text-dark,
+[data-bs-theme="dark"] .text-bg-info,
+[data-bs-theme="dark"] .text-bg-warning {
+    color: #000 !important;
+}
+
+/* ---------- Tabelas ---------- */
+[data-bs-theme="dark"] .table-light {
+    --bs-table-color: var(--bs-emphasis-color);
+    --bs-table-bg: var(--bs-tertiary-bg);
+    --bs-table-border-color: var(--bs-border-color);
+    --bs-table-striped-bg: var(--bs-secondary-bg);
+    --bs-table-striped-color: var(--bs-emphasis-color);
+    --bs-table-active-bg: var(--bs-secondary-bg);
+    --bs-table-active-color: var(--bs-emphasis-color);
+    --bs-table-hover-bg: var(--bs-secondary-bg);
+    --bs-table-hover-color: var(--bs-emphasis-color);
+    color: var(--bs-table-color);
+    border-color: var(--bs-table-border-color);
+}
+
+/* ---------- Botões ---------- */
+[data-bs-theme="dark"] .btn-outline-dark {
+    --bs-btn-color: var(--bs-light);
+    --bs-btn-border-color: var(--bs-light);
+    --bs-btn-hover-color: var(--bs-dark);
+    --bs-btn-hover-bg: var(--bs-light);
+    --bs-btn-hover-border-color: var(--bs-light);
+    --bs-btn-active-color: var(--bs-dark);
+    --bs-btn-active-bg: var(--bs-light);
+    --bs-btn-active-border-color: var(--bs-light);
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary {
+    --bs-btn-color: #ced4da;
+    --bs-btn-border-color: #6c757d;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #6c757d;
+    --bs-btn-hover-border-color: #6c757d;
+}
+
+[data-bs-theme="dark"] .btn-outline-primary {
+    --bs-btn-color: var(--bs-primary-text-emphasis);
+    --bs-btn-border-color: var(--bs-primary-text-emphasis);
+}
+
+[data-bs-theme="dark"] .btn-outline-success {
+    --bs-btn-color: var(--bs-success-text-emphasis);
+    --bs-btn-border-color: var(--bs-success-text-emphasis);
+}
+
+[data-bs-theme="dark"] .btn-outline-danger {
+    --bs-btn-color: var(--bs-danger-text-emphasis);
+    --bs-btn-border-color: var(--bs-danger-text-emphasis);
+}
+
+[data-bs-theme="dark"] .btn-link.text-muted {
+    color: var(--bs-secondary-color) !important;
+}
+
+/* Anel de foco (site.css usa um contorno branco) */
+[data-bs-theme="dark"] .btn:focus,
+[data-bs-theme="dark"] .btn:active:focus,
+[data-bs-theme="dark"] .btn-link.nav-link:focus,
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem var(--bs-body-bg), 0 0 0 0.25rem #258cfb;
+}
+
+/* ---------- Mega menu do topo ---------- */
+[data-bs-theme="dark"] .dropdown-mega.position-static .dropdown-menu {
+    background-color: var(--bs-secondary-bg);
+}
+
+[data-bs-theme="dark"] .dropdown-mega .dropdown-item {
+    color: var(--bs-body-color);
+}
+
+[data-bs-theme="dark"] .dropdown-mega .dropdown-item:hover {
+    background-color: var(--bs-tertiary-bg);
+    color: #8bb9fe;
+}
+
+[data-bs-theme="dark"] .category-title {
+    color: #8bb9fe;
+    border-bottom-color: #8bb9fe;
+}
+
+/* ---------- Rodapé (estilos isolados do _Layout) ---------- */
+[data-bs-theme="dark"] footer.footer {
+    border-top-color: var(--bs-border-color) !important;
+}
+
+[data-bs-theme="dark"] footer.footer a {
+    color: var(--bs-link-color);
+}
+
+/* ---------- Select2 (tema bootstrap-5 tem cores claras fixas) ---------- */
+[data-bs-theme="dark"] .select2-container--bootstrap-5 .select2-selection {
+    background-color: var(--bs-tertiary-bg);
+    border-color: var(--bs-border-color);
+    color: var(--bs-body-color);
+}
+
+[data-bs-theme="dark"] .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+    color: var(--bs-body-color);
+}
+
+[data-bs-theme="dark"] .select2-container--bootstrap-5 .select2-selection--single .select2-selection__placeholder {
+    color: var(--bs-secondary-color);
+}
+
+[data-bs-theme="dark"] .select2-container--bootstrap-5 .select2-dropdown {
+    background-color: var(--bs-secondary-bg);
+    border-color: var(--bs-border-color);
+    color: var(--bs-body-color);
+}
+
+[data-bs-theme="dark"] .select2-container--bootstrap-5 .select2-dropdown .select2-search .select2-search__field {
+    background-color: var(--bs-body-bg);
+    border-color: var(--bs-border-color);
+    color: var(--bs-body-color);
+}
+
+[data-bs-theme="dark"] .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option {
+    color: var(--bs-body-color);
+}
+
+[data-bs-theme="dark"] .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option.select2-results__option--highlighted {
+    background-color: var(--bs-tertiary-bg);
+    color: var(--bs-emphasis-color);
+}
+
+[data-bs-theme="dark"] .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option.select2-results__option--selected,
+[data-bs-theme="dark"] .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option[aria-selected=true]:not(.select2-results__option--highlighted) {
+    background-color: #0d6efd;
+    color: #fff;
+}
+
+/* ---------- Botão de troca de tema ---------- */
+.btn-tema {
+    line-height: 1;
+}

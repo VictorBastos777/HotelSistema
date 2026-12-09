@@ -55,7 +55,9 @@ namespace HotelSistema.Web.Controllers
                 NomeCondPagamento = c.CondicaoPagamento?.Descricao ?? "-",
                 NomeTransportadora = c.Transportadora?.RazaoSocial ?? "-",
                 ValorFrete = c.ValorFrete,
+                ValorSeguro = c.ValorSeguro,
                 ValorDesconto = c.ValorDesconto,
+                OutrasDespAcessorias = c.OutrasDespAcessorias,
                 Itens = c.ProdutosNfe?.Select(p => new CompraItemViewModel
                 {
                     ProdCodigo = p.ProdCodigo,
@@ -100,13 +102,14 @@ namespace HotelSistema.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(CompraViewModel viewModel)
         {
-            if (viewModel.Numero > 0)
+            if (viewModel.Numero > 0 && viewModel.FornCodigo > 0)
             {
-                var notaExistente = await _compraService.ObterPorNumeroAsync(viewModel.Numero);
+                // A NF-e é identificada por modelo + série + número + fornecedor
+                var notaExistente = await _compraService.ObterPorChaveCompostaAsync(viewModel.Modelo, viewModel.Serie, viewModel.Numero, viewModel.FornCodigo);
                 if (notaExistente != null)
                 {
                     var nomeForn = notaExistente.Fornecedor?.RazaoSocial ?? $"Fornecedor #{notaExistente.FornCodigo}";
-                    ModelState.AddModelError("Numero", $"Esta NF-e (Nº {viewModel.Numero}) já foi lançada no sistema ({nomeForn}).");
+                    ModelState.AddModelError("Numero", $"Esta NF-e (Nº {viewModel.Numero}, série {viewModel.Serie}, modelo {viewModel.Modelo}) já foi lançada no sistema ({nomeForn}).");
                 }
             }
 
@@ -358,27 +361,28 @@ namespace HotelSistema.Web.Controllers
                 numero = n.Numero,
                 serie = n.Serie,
                 modelo = n.Modelo,
+                fornCodigo = n.FornCodigo,
                 fornecedor = n.Fornecedor?.RazaoSocial ?? $"Fornecedor #{n.FornCodigo}"
             }).ToList();
         }
 
         // GET: Compras/VerificarNumeroNfe
         [HttpGet]
-        public async Task<IActionResult> VerificarNumeroNfe(int numero)
+        public async Task<IActionResult> VerificarNumeroNfe(int numero, int serie, int modelo, int fornCodigo)
         {
-            if (numero <= 0)
+            if (numero <= 0 || serie <= 0 || modelo <= 0 || fornCodigo <= 0)
             {
                 return Json(new { existe = false });
             }
 
-            var nota = await _compraService.ObterPorNumeroAsync(numero);
+            var nota = await _compraService.ObterPorChaveCompostaAsync(modelo, serie, numero, fornCodigo);
             if (nota != null)
             {
                 var nomeForn = nota.Fornecedor?.RazaoSocial ?? $"Fornecedor #{nota.FornCodigo}";
                 return Json(new
                 {
                     existe = true,
-                    mensagem = $"Atenção: A NF-e Nº {numero} já foi lançada no sistema ({nomeForn})."
+                    mensagem = $"Atenção: A NF-e Nº {numero} (série {serie}, modelo {modelo}) já foi lançada no sistema ({nomeForn})."
                 });
             }
 

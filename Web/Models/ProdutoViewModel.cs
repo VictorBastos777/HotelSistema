@@ -44,7 +44,6 @@ namespace HotelSistema.Web.Models
         [DisplayFormat(DataFormatString = "{0:N3}", ApplyFormatInEditMode = true)]
         public decimal? PesoLiquido { get; set; } = 0.000m;
 
-        [Required(ErrorMessage = "O Preço de Compra é obrigatório.")]
         [Display(Name = "Preço de Compra (R$)")]
         [DisplayFormat(DataFormatString = "{0:N2}", ApplyFormatInEditMode = true)]
         public decimal PrecoCompra { get; set; } = 0.00m;

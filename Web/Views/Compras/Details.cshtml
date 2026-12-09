@@ -165,25 +165,17 @@
             <hr class="my-4 text-muted" />
         }
 
-        <!-- 5. TRANSPORTE E VOLUMES -->
+        <!-- 5. TRANSPORTE -->
         <div class="mb-4">
-            <h5 class="fw-bold text-primary mb-3"><i class="bi bi-truck me-2"></i>Transporte & Volumes</h5>
+            <h5 class="fw-bold text-primary mb-3"><i class="bi bi-truck me-2"></i>Transporte</h5>
             <div class="row g-3">
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <span class="text-muted small d-block">Transportadora</span>
                     <strong>@Model.NomeTransportadora</strong>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <span class="text-muted small d-block">Frete por Conta</span>
                     <span>@(string.IsNullOrEmpty(Model.FreteConta) ? "-" : Model.FreteConta)</span>
-                </div>
-                <div class="col-md-4">
-                    <span class="text-muted small d-block">Volumes / Espécie / Marca</span>
-                    <span>@(Model.QuantidadeVolumes?.ToString() ?? "0") vol. | @(Model.Especie ?? "-") | @(Model.Marca ?? "-")</span>
-                </div>
-                <div class="col-md-4">
-                    <span class="text-muted small d-block">Peso Bruto / Líquido</span>
-                    <span>@(Model.PesoBruto?.ToString("N3") ?? "0,000") kg / @(Model.PesoLiquido?.ToString("N3") ?? "0,000") kg</span>
                 </div>
             </div>
         </div>

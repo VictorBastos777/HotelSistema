@@ -22,6 +22,7 @@ builder.Services.AddScoped<IPaisService, PaisService>();
 builder.Services.AddScoped<IEstadoService, EstadoService>();
 builder.Services.AddScoped<ICidadeService, CidadeService>();
 builder.Services.AddScoped<ICondicaoPagamentoService, CondicaoPagamentoService>();
+builder.Services.AddScoped<IFormaPagamentoService, FormaPagamentoService>();
 builder.Services.AddScoped<IProdutoService, ProdutoService>();
 builder.Services.AddScoped<IMarcaService, MarcaService>();
 builder.Services.AddScoped<IGrupoProdutoService, GrupoProdutoService>();
@@ -32,6 +33,24 @@ builder.Services.AddScoped<IFornecedorService, FornecedorService>();
 builder.Services.AddScoped<ITransportadoraService, TransportadoraService>();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    try
+    {
+        var db = scope.ServiceProvider.GetRequiredService<HotelDbContext>();
+        db.Database.ExecuteSqlRaw(@"
+            ALTER TABLE tbcondicao_pagamento ADD COLUMN IF NOT EXISTS desconto numeric(10,2) DEFAULT 0;
+            ALTER TABLE tbcondicao_pagamento ADD COLUMN IF NOT EXISTS multa numeric(10,2) DEFAULT 0;
+            ALTER TABLE tbcondicao_pagamento ADD COLUMN IF NOT EXISTS juros numeric(10,2) DEFAULT 0;
+            ALTER TABLE tbcondicao_pagamento_parcela ADD COLUMN IF NOT EXISTS id_forma_pagamento integer NULL REFERENCES tbforma_pagamento(id_forma_pagamento);
+        ");
+    }
+    catch
+    {
+        // Ignora caso o banco ainda não esteja acessível no momento da inicialização de ferramentas
+    }
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

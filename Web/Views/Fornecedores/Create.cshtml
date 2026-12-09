@@ -180,9 +180,14 @@
             <div class="row g-2">
                 <div class="col-md-6">
                     <label asp-for="IdCondPagamento" class="form-label fw-semibold small mb-1">Condição de Pagamento <span class="text-danger">*</span></label>
-                    <select asp-for="IdCondPagamento" asp-items="ViewBag.CondicoesPagamento" class="form-select form-select-sm bg-light">
-                        <option value="">Selecione uma condição</option>
-                    </select>
+                    <div class="input-group input-group-sm flex-nowrap">
+                        <select asp-for="IdCondPagamento" id="IdCondPagamento" asp-items="ViewBag.CondicoesPagamento" class="form-select form-select-sm bg-light">
+                            <option value="">Selecione uma condição</option>
+                        </select>
+                        <button type="button" class="btn btn-sm btn-outline-primary" title="Cadastrar Nova Condição de Pagamento" data-bs-toggle="modal" data-bs-target="#modalNovaCondicao" data-select-alvo="IdCondPagamento">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
                     <span asp-validation-for="IdCondPagamento" class="text-danger small"></span>
                 </div>
 
@@ -205,6 +210,8 @@
         </div>
     </div>
 </form>
+
+<partial name="_ModalCondicaoPagamento" />
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}

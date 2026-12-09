@@ -118,15 +118,23 @@ namespace HotelSistema.BLL.Services
                 var subtotalItem = Math.Max(0, (qtd * vlrUnit) - vlrDesc);
                 totalItens += subtotalItem;
 
-                // Atualizar estoque e preço de compra do produto
+                // Atualizar estoque, último preço de compra e custo médio ponderado do produto
                 var prod = await _context.Produtos.FindAsync(item.ProdCodigo);
-                if (prod != null)
+                if (prod != null && qtd > 0)
                 {
-                    prod.Saldo = (prod.Saldo ?? 0) + qtd;
-                    if (vlrUnit > 0)
-                    {
-                        prod.PrecoCompra = vlrUnit;
-                    }
+                    decimal saldoAnterior = Math.Max(0m, prod.Saldo ?? 0m);
+                    decimal custoMedioAnterior = prod.CustoMedio ?? prod.PrecoCompra ?? 0m;
+                    decimal novoSaldo = saldoAnterior + qtd;
+
+                    decimal novoCustoMedio = novoSaldo > 0
+                        ? Math.Round(((saldoAnterior * custoMedioAnterior) + subtotalItem) / novoSaldo, 2)
+                        : vlrUnit;
+
+                    decimal precoUnitLiquido = Math.Round(subtotalItem / qtd, 2);
+
+                    prod.Saldo = novoSaldo;
+                    prod.PrecoCompra = precoUnitLiquido > 0 ? precoUnitLiquido : vlrUnit;
+                    prod.CustoMedio = novoCustoMedio;
                 }
 
                 nfe.ProdutosNfe.Add(item);
@@ -262,6 +270,11 @@ namespace HotelSistema.BLL.Services
                 throw new Exception("Compra não encontrada para exclusão.");
             }
 
+            var prodIdsAfetados = nfe.ProdutosNfe
+                .Select(i => i.ProdCodigo)
+                .Distinct()
+                .ToList();
+
             // Estornar quantidade do estoque dos produtos
             foreach (var item in nfe.ProdutosNfe)
             {
@@ -275,6 +288,53 @@ namespace HotelSistema.BLL.Services
             _context.ProdutosNfe.RemoveRange(nfe.ProdutosNfe);
             _context.ContasPagar.RemoveRange(nfe.ContasPagar);
             _context.Nfes.Remove(nfe);
+
+            await _context.SaveChangesAsync();
+
+            // Recalcular último preço de compra e custo médio ponderado a partir das compras restantes
+            foreach (var prodId in prodIdsAfetados)
+            {
+                var prod = await _context.Produtos.FindAsync(prodId);
+                if (prod == null) continue;
+
+                var comprasRestantes = await _context.ProdutosNfe
+                    .Include(pn => pn.Nfe)
+                    .Where(pn => pn.ProdCodigo == prodId)
+                    .OrderBy(pn => pn.Nfe!.DataEntrada)
+                    .ThenBy(pn => pn.Numero)
+                    .ToListAsync();
+
+                if (!comprasRestantes.Any())
+                {
+                    prod.PrecoCompra = 0m;
+                    prod.CustoMedio = 0m;
+                }
+                else
+                {
+                    decimal saldoAcum = 0m;
+                    decimal custoMedioAcum = 0m;
+                    decimal ultimoPreco = 0m;
+
+                    foreach (var reg in comprasRestantes)
+                    {
+                        decimal q = reg.Quantidade ?? 0m;
+                        if (q <= 0) continue;
+
+                        decimal vu = reg.ValorUnitario ?? 0m;
+                        decimal vd = reg.ValorDesconto ?? 0m;
+                        decimal sub = Math.Max(0m, (q * vu) - vd);
+                        decimal novoSaldoAcum = saldoAcum + q;
+
+                        custoMedioAcum = Math.Round(((saldoAcum * custoMedioAcum) + sub) / novoSaldoAcum, 2);
+                        ultimoPreco = Math.Round(sub / q, 2);
+                        if (ultimoPreco <= 0) ultimoPreco = vu;
+                        saldoAcum = novoSaldoAcum;
+                    }
+
+                    prod.PrecoCompra = ultimoPreco;
+                    prod.CustoMedio = custoMedioAcum;
+                }
+            }
 
             await _context.SaveChangesAsync();
         }

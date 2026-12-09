@@ -75,16 +75,26 @@
 
                     <div class="col-md-4">
                         <label asp-for="IdFormaPagamento" class="form-label fw-semibold small mb-1">Forma de pagamento</label>
-                        <select asp-for="IdFormaPagamento" asp-items="ViewBag.FormasPagamento" class="form-select form-select-sm bg-light">
-                            <option value="">Selecione...</option>
-                        </select>
+                        <div class="input-group input-group-sm flex-nowrap">
+                            <select asp-for="IdFormaPagamento" id="IdFormaPagamento" asp-items="ViewBag.FormasPagamento" class="form-select form-select-sm bg-light">
+                                <option value="">Selecione...</option>
+                            </select>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btnAbrirModalFormaPagamento" title="Cadastrar Nova Forma de Pagamento" data-bs-toggle="modal" data-bs-target="#modalNovaFormaPagamento">
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="col-md-4">
                         <label asp-for="IdCondPagamento" class="form-label fw-semibold small mb-1">Condição de pagamento</label>
-                        <select asp-for="IdCondPagamento" asp-items="ViewBag.CondicoesPagamento" class="form-select form-select-sm bg-light">
-                            <option value="">Selecione...</option>
-                        </select>
+                        <div class="input-group input-group-sm flex-nowrap">
+                            <select asp-for="IdCondPagamento" id="IdCondPagamento" asp-items="ViewBag.CondicoesPagamento" class="form-select form-select-sm bg-light">
+                                <option value="">Selecione...</option>
+                            </select>
+                            <button type="button" class="btn btn-sm btn-outline-primary" title="Cadastrar Nova Condição de Pagamento" data-bs-toggle="modal" data-bs-target="#modalNovaCondicao" data-select-alvo="IdCondPagamento">
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -165,11 +175,11 @@
 
             <hr class="my-4 text-muted" />
 
-            <!-- 4. TRANSPORTE E VOLUMES -->
+            <!-- 4. TRANSPORTE -->
             <div class="mb-4">
-                <h5 class="fw-bold mb-3">Transporte e volumes</h5>
+                <h5 class="fw-bold mb-3">Transporte</h5>
 
-                <div class="row g-2 mb-3">
+                <div class="row g-2">
                     <div class="col-md-4">
                         <label asp-for="TranspCodigo" class="form-label fw-semibold small mb-1">Transportador</label>
                         <select asp-for="TranspCodigo" asp-items="ViewBag.Transportadoras" class="form-select form-select-sm bg-light">
@@ -191,40 +201,6 @@
                         </select>
                     </div>
                 </div>
-
-                <div class="row g-2 mb-3">
-                    <div class="col-md-3">
-                        <label asp-for="QuantidadeVolumes" class="form-label fw-semibold small mb-1">Quantidade de volumes</label>
-                        <input asp-for="QuantidadeVolumes" class="form-control form-control-sm bg-light" type="number" min="0" />
-                    </div>
-
-                    <div class="col-md-3">
-                        <label asp-for="Especie" class="form-label fw-semibold small mb-1">Espécie</label>
-                        <input asp-for="Especie" class="form-control form-control-sm bg-light" />
-                    </div>
-
-                    <div class="col-md-3">
-                        <label asp-for="Marca" class="form-label fw-semibold small mb-1">Marca</label>
-                        <input asp-for="Marca" class="form-control form-control-sm bg-light" />
-                    </div>
-
-                    <div class="col-md-3">
-                        <label asp-for="Numeracao" class="form-label fw-semibold small mb-1">Numeração</label>
-                        <input asp-for="Numeracao" class="form-control form-control-sm bg-light" />
-                    </div>
-                </div>
-
-                <div class="row g-2">
-                    <div class="col-md-3">
-                        <label asp-for="PesoBruto" class="form-label fw-semibold small mb-1">Peso bruto (kg)</label>
-                        <input asp-for="PesoBruto" class="form-control form-control-sm bg-light" type="number" step="0.001" />
-                    </div>
-
-                    <div class="col-md-3">
-                        <label asp-for="PesoLiquido" class="form-label fw-semibold small mb-1">Peso líquido (kg)</label>
-                        <input asp-for="PesoLiquido" class="form-control form-control-sm bg-light" type="number" step="0.001" />
-                    </div>
-                </div>
             </div>
 
             <div class="d-flex justify-content-end align-items-center gap-3 pt-4 border-top mt-4">
@@ -239,6 +215,44 @@
         </div>
     </div>
 </form>
+
+<!-- MODAL: NOVA FORMA DE PAGAMENTO -->
+<div class="modal fade" id="modalNovaFormaPagamento" tabindex="-1" aria-labelledby="modalNovaFormaPagamentoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="modalNovaFormaPagamentoLabel">
+                    <i class="bi bi-cash-coin me-2"></i>Nova Forma de Pagamento
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="modalFormaPagamentoErro" class="alert alert-danger d-none py-2" role="alert"></div>
+
+                <div class="mb-3">
+                    <label for="modalFormaPagamentoDescricao" class="form-label fw-semibold small mb-1">Descrição da Forma de Pagamento <span class="text-danger">*</span></label>
+                    <input type="text" id="modalFormaPagamentoDescricao" class="form-control form-control-sm bg-light" maxlength="100" placeholder="Ex: PIX, Boleto, Dinheiro" />
+                </div>
+
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="modalFormaPagamentoAtivo" checked />
+                    <label class="form-check-label fw-semibold small" for="modalFormaPagamentoAtivo">
+                        Cadastro Ativo no Sistema
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary btn-sm px-4" id="btnSalvarFormaPagamentoModal">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="spinnerFormaPagamento" role="status"></span>
+                    <i class="bi bi-save me-1"></i>Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<partial name="_ModalCondicaoPagamento" />
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
@@ -317,5 +331,79 @@
             });
         }
         validarDatas();
+
+        // Modal Nova Forma de Pagamento
+        const modalNovaFormaPagamentoEl = document.getElementById('modalNovaFormaPagamento');
+        const btnSalvarFormaPagamentoModal = document.getElementById('btnSalvarFormaPagamentoModal');
+        const modalFormaPagamentoErro = document.getElementById('modalFormaPagamentoErro');
+        const spinnerFormaPagamento = document.getElementById('spinnerFormaPagamento');
+
+        if (modalNovaFormaPagamentoEl) {
+            modalNovaFormaPagamentoEl.addEventListener('shown.bs.modal', function () {
+                modalFormaPagamentoErro?.classList.add('d-none');
+                document.getElementById('modalFormaPagamentoDescricao')?.focus();
+            });
+        }
+
+        if (btnSalvarFormaPagamentoModal) {
+            btnSalvarFormaPagamentoModal.addEventListener('click', function () {
+                const inpDescricao = document.getElementById('modalFormaPagamentoDescricao');
+                const chkAtivo = document.getElementById('modalFormaPagamentoAtivo');
+                const descricao = inpDescricao?.value?.trim() || '';
+                const ativo = chkAtivo ? chkAtivo.checked : true;
+
+                if (!descricao) {
+                    if (modalFormaPagamentoErro) {
+                        modalFormaPagamentoErro.textContent = 'Informe a descrição da forma de pagamento.';
+                        modalFormaPagamentoErro.classList.remove('d-none');
+                    }
+                    inpDescricao?.focus();
+                    return;
+                }
+
+                modalFormaPagamentoErro?.classList.add('d-none');
+                spinnerFormaPagamento?.classList.remove('d-none');
+                btnSalvarFormaPagamentoModal.disabled = true;
+
+                fetch('@Url.Action("CriarFormaPagamentoAjax", "FormasPagamento")', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ descricao: descricao, ativo: ativo })
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.sucesso) {
+                        if (data.ativo) {
+                            const selForma = document.getElementById('IdFormaPagamento');
+                            if (selForma) {
+                                const opt = new Option(data.descricao, data.id, true, true);
+                                selForma.add(opt);
+                                selForma.value = data.id;
+                                selForma.dispatchEvent(new Event('change'));
+                            }
+                        }
+
+                        if (inpDescricao) inpDescricao.value = '';
+                        if (chkAtivo) chkAtivo.checked = true;
+
+                        const modalInstance = bootstrap.Modal.getInstance(modalNovaFormaPagamentoEl) || new bootstrap.Modal(modalNovaFormaPagamentoEl);
+                        modalInstance.hide();
+                    } else if (modalFormaPagamentoErro) {
+                        modalFormaPagamentoErro.textContent = data.mensagem || 'Erro ao cadastrar forma de pagamento.';
+                        modalFormaPagamentoErro.classList.remove('d-none');
+                    }
+                })
+                .catch(() => {
+                    if (modalFormaPagamentoErro) {
+                        modalFormaPagamentoErro.textContent = 'Erro ao comunicar com o servidor.';
+                        modalFormaPagamentoErro.classList.remove('d-none');
+                    }
+                })
+                .finally(() => {
+                    spinnerFormaPagamento?.classList.add('d-none');
+                    btnSalvarFormaPagamentoModal.disabled = false;
+                });
+            });
+        }
     </script>
 }

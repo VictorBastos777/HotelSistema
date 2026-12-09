@@ -1,0 +1,520 @@
+@inject HotelSistema.BLL.Interfaces.IFormaPagamentoService FormaPagamentoService
+@{
+    var formasAtivasModal = await FormaPagamentoService.ObterAtivosAsync();
+}
+
+<!-- ========================================== -->
+<!-- MODAL REUTILIZÁVEL: NOVA CONDIÇÃO DE PGTO  -->
+<!-- ========================================== -->
+<div class="modal fade" id="modalNovaCondicao" tabindex="-1" aria-labelledby="modalNovaCondicaoLabel" aria-hidden="true" style="z-index: 1070;">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="modalNovaCondicaoLabel">
+                    <i class="bi bi-credit-card-fill me-2"></i>Nova Condição de Pagamento
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="modalCondicaoErro" class="alert alert-danger d-none py-2" role="alert"></div>
+
+                <div class="row g-2 mb-3 align-items-end">
+                    <div class="col-md-7">
+                        <label for="modalCondDescricao" class="form-label fw-semibold small mb-1">Condição de Pagamento <span class="text-danger">*</span></label>
+                        <input type="text" id="modalCondDescricao" class="form-control form-control-sm bg-light" maxlength="100" placeholder="Ex: 20/40/60 - Boleto, À Vista, 30/60/90" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="modalCondQtdParcelas" class="form-label fw-semibold small mb-1">Nº de Parcelas</label>
+                        <input type="number" id="modalCondQtdParcelas" class="form-control form-control-sm bg-light" value="1" min="1" max="120" />
+                    </div>
+
+                    <div class="col-md-2 pb-1">
+                        <div class="form-check">
+                            <input type="checkbox" id="modalCondAtivo" class="form-check-input" checked />
+                            <label class="form-check-label fw-semibold small" for="modalCondAtivo">Ativo</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <label for="modalCondDesconto" class="form-label fw-semibold small mb-1">Desconto (%)</label>
+                        <input type="number" id="modalCondDesconto" class="form-control form-control-sm bg-light" step="0.01" min="0" max="100" value="0" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="modalCondMulta" class="form-label fw-semibold small mb-1">Multa (%)</label>
+                        <input type="number" id="modalCondMulta" class="form-control form-control-sm bg-light" step="0.01" min="0" max="100" value="0" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="modalCondJuros" class="form-label fw-semibold small mb-1">Juros (%)</label>
+                        <input type="number" id="modalCondJuros" class="form-control form-control-sm bg-light" step="0.01" min="0" max="100" value="0" />
+                    </div>
+                </div>
+
+                <!-- PARCELAS -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 pt-2 border-top">
+                    <span class="text-uppercase fw-bold small text-secondary" style="letter-spacing: 0.5px;">Parcelas</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="modalCondReplicarForma" class="small text-muted mb-0 text-nowrap">Aplicar em todas:</label>
+                        <select id="modalCondReplicarForma" class="form-select form-select-sm bg-light" style="min-width: 190px;">
+                            <option value="">Selecione para replicar...</option>
+                            @foreach (var fp in formasAtivasModal)
+                            {
+                                <option value="@fp.Id">@fp.Descricao</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-responsive border rounded-3 mb-2" style="max-height: 240px;">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th style="width: 75px;" class="text-center">Parcela</th>
+                                <th style="width: 135px;" class="text-end">Percentual (%)</th>
+                                <th style="width: 115px;" class="text-end">Dias</th>
+                                <th>Forma de Pagamento</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalCondCorpoParcelas">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <span id="modalCondLblTotal" class="small fw-bold text-success">Total: 100,00% <i class="bi bi-check-lg"></i></span>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary btn-sm px-4" id="btnSalvarCondicaoModal">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="spinnerCondicao" role="status"></span>
+                    <i class="bi bi-save me-1"></i>Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SUB-MODAL AUXILIAR: NOVA FORMA DE PAGAMENTO DENTRO DA CONDIÇÃO -->
+<div class="modal fade" id="modalSubNovaFormaCond" tabindex="-1" aria-labelledby="modalSubNovaFormaCondLabel" aria-hidden="true" style="z-index: 1085;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-secondary text-white">
+                <h5 class="modal-title fw-bold" id="modalSubNovaFormaCondLabel">
+                    <i class="bi bi-cash-coin me-2"></i>Nova Forma de Pagamento
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="modalSubFormaCondErro" class="alert alert-danger d-none py-2" role="alert"></div>
+
+                <div class="mb-3">
+                    <label for="modalSubFormaCondDescricao" class="form-label fw-semibold small mb-1">Descrição da Forma de Pagamento <span class="text-danger">*</span></label>
+                    <input type="text" id="modalSubFormaCondDescricao" class="form-control form-control-sm bg-light" maxlength="100" placeholder="Ex: PIX, Boleto, Dinheiro" />
+                </div>
+
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="modalSubFormaCondAtivo" checked />
+                    <label class="form-check-label fw-semibold small" for="modalSubFormaCondAtivo">
+                        Cadastro Ativo no Sistema
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-secondary btn-sm px-4 text-white" id="btnSalvarSubFormaCond">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="spinnerSubFormaCond" role="status"></span>
+                    <i class="bi bi-save me-1"></i>Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        let formasCondModal = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(formasAtivasModal.Select(f => new { id = f.Id, descricao = f.Descricao })));
+        let parcelasCondModal = [];
+        let indiceParcelaSubForma = null;
+        let selectIdAlvoCondicao = null;
+
+        const modalCondEl = document.getElementById('modalNovaCondicao');
+        const modalSubFormaEl = document.getElementById('modalSubNovaFormaCond');
+        const inpCondDesc = document.getElementById('modalCondDescricao');
+        const inpCondQtd = document.getElementById('modalCondQtdParcelas');
+        const chkCondAtivo = document.getElementById('modalCondAtivo');
+        const inpCondDesconto = document.getElementById('modalCondDesconto');
+        const inpCondMulta = document.getElementById('modalCondMulta');
+        const inpCondJuros = document.getElementById('modalCondJuros');
+        const selCondReplicar = document.getElementById('modalCondReplicarForma');
+        const corpoCondParcelas = document.getElementById('modalCondCorpoParcelas');
+        const lblCondTotal = document.getElementById('modalCondLblTotal');
+        const erroCondEl = document.getElementById('modalCondicaoErro');
+        const spinnerCondEl = document.getElementById('spinnerCondicao');
+        const btnSalvarCondModal = document.getElementById('btnSalvarCondicaoModal');
+
+        function sincronizarFormasComPagina() {
+            const selFormaPagina = document.getElementById('IdFormaPagamento');
+            if (!selFormaPagina) return;
+            Array.from(selFormaPagina.options).forEach(opt => {
+                const idOpt = parseInt(opt.value);
+                if (idOpt > 0 && !formasCondModal.some(f => Number(f.id) === idOpt)) {
+                    formasCondModal.push({ id: idOpt, descricao: opt.text });
+                    if (selCondReplicar) {
+                        selCondReplicar.add(new Option(opt.text, idOpt));
+                    }
+                }
+            });
+        }
+
+        function gerarParcelasModal(qtd) {
+            qtd = Math.max(1, Math.min(120, qtd || 1));
+            const percBase = Math.floor(10000 / qtd) / 100;
+            let acum = 0;
+            const formaReplicada = parseInt(selCondReplicar?.value) || null;
+            const novas = [];
+
+            for (let i = 1; i <= qtd; i++) {
+                const perc = (i === qtd) ? Number((100 - acum).toFixed(2)) : Number(percBase.toFixed(2));
+                acum = Number((acum + perc).toFixed(2));
+                const ant = parcelasCondModal[i - 1];
+                novas.push({
+                    NumeroParcela: i,
+                    Percentual: perc,
+                    DiasVencimento: ant ? ant.DiasVencimento : (i * 30),
+                    IdFormaPagamento: formaReplicada || (ant ? ant.IdFormaPagamento : null)
+                });
+            }
+            parcelasCondModal = novas;
+            renderizarParcelasModal();
+        }
+
+        function validarSomaModal() {
+            const soma = parcelasCondModal.reduce((acc, p) => acc + (Number(p.Percentual) || 0), 0);
+            const txt = soma.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const ok = Math.abs(soma - 100) <= 0.05;
+
+            if (lblCondTotal) {
+                if (ok) {
+                    lblCondTotal.className = 'small fw-bold text-success';
+                    lblCondTotal.innerHTML = `Total: ${txt}% <i class="bi bi-check-lg"></i>`;
+                } else {
+                    lblCondTotal.className = 'small fw-bold text-danger';
+                    lblCondTotal.innerHTML = `Total: ${txt}% <i class="bi bi-exclamation-circle"></i>`;
+                }
+            }
+            return ok;
+        }
+
+        function renderizarParcelasModal() {
+            if (!corpoCondParcelas) return;
+            corpoCondParcelas.innerHTML = '';
+
+            parcelasCondModal.forEach((p, idx) => {
+                const tr = document.createElement('tr');
+
+                const tdNum = document.createElement('td');
+                tdNum.className = 'text-center fw-semibold text-muted';
+                tdNum.textContent = p.NumeroParcela;
+
+                const tdPerc = document.createElement('td');
+                const inpPerc = document.createElement('input');
+                inpPerc.type = 'number';
+                inpPerc.step = '0.01';
+                inpPerc.min = '0.01';
+                inpPerc.max = '100';
+                inpPerc.className = 'form-control form-control-sm bg-light text-end';
+                inpPerc.value = Number(p.Percentual).toFixed(2);
+                inpPerc.addEventListener('input', function () {
+                    parcelasCondModal[idx].Percentual = parseFloat(this.value) || 0;
+                    validarSomaModal();
+                });
+                tdPerc.appendChild(inpPerc);
+
+                const tdDias = document.createElement('td');
+                const inpDias = document.createElement('input');
+                inpDias.type = 'number';
+                inpDias.min = '0';
+                inpDias.className = 'form-control form-control-sm bg-light text-end';
+                inpDias.value = p.DiasVencimento;
+                inpDias.addEventListener('input', function () {
+                    parcelasCondModal[idx].DiasVencimento = parseInt(this.value) || 0;
+                });
+                tdDias.appendChild(inpDias);
+
+                const tdForma = document.createElement('td');
+                const grp = document.createElement('div');
+                grp.className = 'input-group input-group-sm flex-nowrap';
+
+                const sel = document.createElement('select');
+                sel.className = 'form-select form-select-sm bg-light';
+                sel.add(new Option('Selecione...', ''));
+                formasCondModal.forEach(fp => {
+                    sel.add(new Option(fp.descricao, fp.id, false, Number(p.IdFormaPagamento) === Number(fp.id)));
+                });
+                sel.addEventListener('change', function () {
+                    parcelasCondModal[idx].IdFormaPagamento = parseInt(this.value) || null;
+                });
+
+                const btnNovo = document.createElement('button');
+                btnNovo.type = 'button';
+                btnNovo.className = 'btn btn-sm btn-success text-nowrap px-2';
+                btnNovo.innerHTML = '<i class="bi bi-plus-lg me-1"></i>Novo';
+                btnNovo.addEventListener('click', function () {
+                    indiceParcelaSubForma = idx;
+                    (bootstrap.Modal.getInstance(modalSubFormaEl) || new bootstrap.Modal(modalSubFormaEl)).show();
+                });
+
+                grp.append(sel, btnNovo);
+                tdForma.appendChild(grp);
+
+                tr.append(tdNum, tdPerc, tdDias, tdForma);
+                corpoCondParcelas.appendChild(tr);
+            });
+
+            validarSomaModal();
+        }
+
+        function resetarModalCondicao() {
+            if (inpCondDesc) inpCondDesc.value = '';
+            if (inpCondQtd) inpCondQtd.value = '1';
+            if (chkCondAtivo) chkCondAtivo.checked = true;
+            if (inpCondDesconto) inpCondDesconto.value = '0';
+            if (inpCondMulta) inpCondMulta.value = '0';
+            if (inpCondJuros) inpCondJuros.value = '0';
+            if (selCondReplicar) selCondReplicar.value = '';
+            erroCondEl?.classList.add('d-none');
+            parcelasCondModal = [];
+            gerarParcelasModal(1);
+        }
+
+        window.abrirModalNovaCondicao = function (selectId) {
+            selectIdAlvoCondicao = selectId || null;
+            if (modalCondEl) {
+                (bootstrap.Modal.getInstance(modalCondEl) || new bootstrap.Modal(modalCondEl)).show();
+            }
+        };
+
+        modalCondEl?.addEventListener('show.bs.modal', function (ev) {
+            if (ev.relatedTarget) {
+                const attrAlvo = ev.relatedTarget.getAttribute('data-select-alvo');
+                if (attrAlvo) selectIdAlvoCondicao = attrAlvo;
+            }
+            sincronizarFormasComPagina();
+            if (parcelasCondModal.length === 0) {
+                gerarParcelasModal(1);
+            } else {
+                renderizarParcelasModal();
+            }
+        });
+
+        modalCondEl?.addEventListener('shown.bs.modal', function () {
+            const backdrops = document.querySelectorAll('.modal-backdrop');
+            if (backdrops.length > 1) {
+                backdrops[backdrops.length - 1].style.zIndex = '1065';
+            }
+            erroCondEl?.classList.add('d-none');
+            inpCondDesc?.focus();
+        });
+
+        modalCondEl?.addEventListener('hidden.bs.modal', function () {
+            if (document.querySelectorAll('.modal.show').length > 0) {
+                document.body.classList.add('modal-open');
+            }
+        });
+
+        modalSubFormaEl?.addEventListener('shown.bs.modal', function () {
+            const backdrops = document.querySelectorAll('.modal-backdrop');
+            if (backdrops.length > 1) {
+                backdrops[backdrops.length - 1].style.zIndex = '1080';
+            }
+            document.getElementById('modalSubFormaCondErro')?.classList.add('d-none');
+            document.getElementById('modalSubFormaCondDescricao')?.focus();
+        });
+
+        modalSubFormaEl?.addEventListener('hidden.bs.modal', function () {
+            if (modalCondEl && modalCondEl.classList.contains('show')) {
+                document.body.classList.add('modal-open');
+            }
+        });
+
+        inpCondQtd?.addEventListener('change', function () {
+            gerarParcelasModal(parseInt(this.value) || 1);
+        });
+        inpCondQtd?.addEventListener('input', function () {
+            const v = parseInt(this.value);
+            if (v >= 1 && v <= 120) gerarParcelasModal(v);
+        });
+
+        selCondReplicar?.addEventListener('change', function () {
+            const idForma = parseInt(this.value) || null;
+            if (!idForma) return;
+            parcelasCondModal.forEach(p => { p.IdFormaPagamento = idForma; });
+            renderizarParcelasModal();
+        });
+
+        // Salvar Sub-modal Nova Forma de Pagamento
+        const btnSalvarSubForma = document.getElementById('btnSalvarSubFormaCond');
+        btnSalvarSubForma?.addEventListener('click', function () {
+            const inpSubDesc = document.getElementById('modalSubFormaCondDescricao');
+            const chkSubAtivo = document.getElementById('modalSubFormaCondAtivo');
+            const erroSub = document.getElementById('modalSubFormaCondErro');
+            const spinnerSub = document.getElementById('spinnerSubFormaCond');
+
+            const descricao = inpSubDesc?.value?.trim() || '';
+            const ativo = chkSubAtivo ? chkSubAtivo.checked : true;
+
+            if (!descricao) {
+                if (erroSub) {
+                    erroSub.textContent = 'Informe a descrição da forma de pagamento.';
+                    erroSub.classList.remove('d-none');
+                }
+                inpSubDesc?.focus();
+                return;
+            }
+
+            erroSub?.classList.add('d-none');
+            spinnerSub?.classList.remove('d-none');
+            btnSalvarSubForma.disabled = true;
+
+            fetch('@Url.Action("CriarFormaPagamentoAjax", "FormasPagamento")', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ descricao: descricao, ativo: ativo })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.sucesso) {
+                    if (data.ativo) {
+                        formasCondModal.push({ id: data.id, descricao: data.descricao });
+                        if (selCondReplicar) {
+                            selCondReplicar.add(new Option(data.descricao, data.id));
+                        }
+                        const selFormaPagina = document.getElementById('IdFormaPagamento');
+                        if (selFormaPagina) {
+                            selFormaPagina.add(new Option(data.descricao, data.id));
+                        }
+                        if (indiceParcelaSubForma !== null && parcelasCondModal[indiceParcelaSubForma]) {
+                            parcelasCondModal[indiceParcelaSubForma].IdFormaPagamento = data.id;
+                        }
+                        renderizarParcelasModal();
+                    }
+                    if (inpSubDesc) inpSubDesc.value = '';
+                    if (chkSubAtivo) chkSubAtivo.checked = true;
+                    indiceParcelaSubForma = null;
+                    (bootstrap.Modal.getInstance(modalSubFormaEl) || new bootstrap.Modal(modalSubFormaEl)).hide();
+                } else if (erroSub) {
+                    erroSub.textContent = data.mensagem || 'Erro ao cadastrar forma de pagamento.';
+                    erroSub.classList.remove('d-none');
+                }
+            })
+            .catch(() => {
+                if (erroSub) {
+                    erroSub.textContent = 'Erro ao comunicar com o servidor.';
+                    erroSub.classList.remove('d-none');
+                }
+            })
+            .finally(() => {
+                spinnerSub?.classList.add('d-none');
+                btnSalvarSubForma.disabled = false;
+            });
+        });
+
+        // Salvar Nova Condição de Pagamento
+        btnSalvarCondModal?.addEventListener('click', function () {
+            const descricao = inpCondDesc?.value?.trim() || '';
+            if (!descricao) {
+                if (erroCondEl) {
+                    erroCondEl.textContent = 'Informe a descrição da condição de pagamento.';
+                    erroCondEl.classList.remove('d-none');
+                }
+                inpCondDesc?.focus();
+                return;
+            }
+
+            if (!validarSomaModal()) {
+                if (erroCondEl) {
+                    erroCondEl.textContent = 'A soma dos percentuais das parcelas deve fechar exatamente 100,00%.';
+                    erroCondEl.classList.remove('d-none');
+                }
+                return;
+            }
+
+            erroCondEl?.classList.add('d-none');
+            spinnerCondEl?.classList.remove('d-none');
+            btnSalvarCondModal.disabled = true;
+
+            const payload = {
+                Descricao: descricao,
+                QtdParcelas: parcelasCondModal.length,
+                Ativo: chkCondAtivo ? chkCondAtivo.checked : true,
+                Desconto: parseFloat(inpCondDesconto?.value) || 0,
+                Multa: parseFloat(inpCondMulta?.value) || 0,
+                Juros: parseFloat(inpCondJuros?.value) || 0,
+                Parcelas: parcelasCondModal
+            };
+
+            fetch('@Url.Action("CriarCondicaoPagamentoAjax", "CondicoesPagamento")', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.sucesso) {
+                    if (data.ativo) {
+                        const idsSelects = ['IdCondPagamento', 'modalFornIdCondPagamento', 'IdCondicaoPagamento'];
+                        const alvoEfetivo = selectIdAlvoCondicao
+                            || (document.getElementById('IdCondPagamento') ? 'IdCondPagamento' : 'IdCondicaoPagamento');
+
+                        idsSelects.forEach(idSel => {
+                            const sel = document.getElementById(idSel);
+                            if (!sel) return;
+                            const usaFormatoCompleto = (idSel === 'IdCondicaoPagamento' && document.getElementById('auxIdCondicao'));
+                            const textoOpt = usaFormatoCompleto ? data.descricaoCompleta : data.descricao;
+                            const selecionarEste = (idSel === alvoEfetivo);
+                            const novaOpt = new Option(textoOpt, data.id, selecionarEste, selecionarEste);
+                            sel.add(novaOpt);
+
+                            if (selecionarEste) {
+                                sel.value = data.id;
+                                if (window.jQuery && $(sel).hasClass('select2')) {
+                                    $(sel).val(data.id).trigger('change');
+                                } else {
+                                    sel.dispatchEvent(new Event('change'));
+                                }
+                                const auxCond = document.getElementById('auxIdCondicao');
+                                if (auxCond && idSel === 'IdCondicaoPagamento') {
+                                    auxCond.value = data.id;
+                                }
+                            }
+                        });
+                    }
+
+                    resetarModalCondicao();
+                    selectIdAlvoCondicao = null;
+                    (bootstrap.Modal.getInstance(modalCondEl) || new bootstrap.Modal(modalCondEl)).hide();
+                } else if (erroCondEl) {
+                    erroCondEl.textContent = data.mensagem || 'Erro ao cadastrar condição de pagamento.';
+                    erroCondEl.classList.remove('d-none');
+                }
+            })
+            .catch(() => {
+                if (erroCondEl) {
+                    erroCondEl.textContent = 'Erro ao comunicar com o servidor.';
+                    erroCondEl.classList.remove('d-none');
+                }
+            })
+            .finally(() => {
+                spinnerCondEl?.classList.add('d-none');
+                btnSalvarCondModal.disabled = false;
+            });
+        });
+
+        gerarParcelasModal(1);
+    });
+</script>

@@ -14,15 +14,27 @@ namespace HotelSistema.Web.Controllers
         private readonly ICompraService _compraService;
         private readonly IFornecedorService _fornecedorService;
         private readonly ICidadeService _cidadeService;
+        private readonly IProdutoService _produtoService;
+        private readonly IMarcaService _marcaService;
+        private readonly IGrupoProdutoService _grupoService;
+        private readonly IUnidadeMedidaService _unidadeService;
 
         public ComprasController(
             ICompraService compraService,
             IFornecedorService fornecedorService,
-            ICidadeService cidadeService)
+            ICidadeService cidadeService,
+            IProdutoService produtoService,
+            IMarcaService marcaService,
+            IGrupoProdutoService grupoService,
+            IUnidadeMedidaService unidadeService)
         {
             _compraService = compraService;
             _fornecedorService = fornecedorService;
             _cidadeService = cidadeService;
+            _produtoService = produtoService;
+            _marcaService = marcaService;
+            _grupoService = grupoService;
+            _unidadeService = unidadeService;
         }
 
         // GET: Compras
@@ -311,6 +323,18 @@ namespace HotelSistema.Web.Controllers
             var produtos = await _compraService.ObterProdutosAsync();
             ViewBag.Produtos = produtos.ToList();
 
+            var marcas = await _marcaService.ObterTodosAsync();
+            var grupos = await _grupoService.ObterTodosAsync();
+            var unidades = await _unidadeService.ObterTodosAsync();
+
+            ViewBag.Marcas = new SelectList(marcas.Select(m => new { Id = m.Id, Nome = $"{m.Id} - {m.Nome}" }), "Id", "Nome");
+            ViewBag.Grupos = new SelectList(grupos.Select(g => new { Id = g.Id, Nome = $"{g.Id} - {g.Nome}" }), "Id", "Nome");
+            ViewBag.Unidades = new SelectList(unidades.Select(u => new
+            {
+                Id = u.Id,
+                Nome = string.IsNullOrEmpty(u.Descricao) ? u.Sigla : $"{u.Sigla} - {u.Descricao}"
+            }), "Id", "Nome");
+
             ViewBag.FreteContaTipos = new SelectList(new[]
             {
                 new { Valor = "0", Texto = "0 - Contratação do Frete por conta do Remetente (CIF)" },
@@ -399,6 +423,75 @@ namespace HotelSistema.Web.Controllers
                     sucesso = true,
                     id = novoFornecedor.Id,
                     razaoSocial = novoFornecedor.RazaoSocial
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { sucesso = false, mensagem = ex.InnerException?.Message ?? ex.Message });
+            }
+        }
+
+        // POST: Compras/CriarProdutoAjax
+        [HttpPost]
+        public async Task<IActionResult> CriarProdutoAjax([FromBody] ProdutoViewModel? viewModel)
+        {
+            if (viewModel == null || string.IsNullOrWhiteSpace(viewModel.Descricao))
+            {
+                return Json(new { sucesso = false, mensagem = "A descrição do produto é obrigatória." });
+            }
+
+            if (!viewModel.IdMarca.HasValue || viewModel.IdMarca <= 0)
+            {
+                return Json(new { sucesso = false, mensagem = "Selecione uma marca para o produto." });
+            }
+
+            if (!viewModel.IdGrupo.HasValue || viewModel.IdGrupo <= 0)
+            {
+                return Json(new { sucesso = false, mensagem = "Selecione um grupo para o produto." });
+            }
+
+            if (!viewModel.IdUnidade.HasValue || viewModel.IdUnidade <= 0)
+            {
+                return Json(new { sucesso = false, mensagem = "Selecione a unidade de medida do produto." });
+            }
+
+            if (viewModel.PrecoVenda < 0)
+            {
+                return Json(new { sucesso = false, mensagem = "O preço de venda não pode ser negativo." });
+            }
+
+            try
+            {
+                var unidadeObj = await _unidadeService.ObterPorIdAsync(viewModel.IdUnidade.Value);
+                var sigla = unidadeObj?.Sigla ?? "UN";
+
+                var produto = new Produto
+                {
+                    Descricao = viewModel.Descricao.Trim(),
+                    CodigoBarras = string.IsNullOrWhiteSpace(viewModel.CodigoBarras) ? null : viewModel.CodigoBarras.Trim(),
+                    IdMarca = viewModel.IdMarca,
+                    IdGrupo = viewModel.IdGrupo,
+                    IdUnidade = viewModel.IdUnidade,
+                    Unidade = sigla,
+                    PesoBruto = viewModel.PesoBruto ?? 0,
+                    PesoLiquido = viewModel.PesoLiquido ?? 0,
+                    PrecoCompra = 0m,
+                    PrecoVenda = viewModel.PrecoVenda,
+                    CustoMedio = 0m,
+                    Saldo = 0m
+                };
+
+                var novoProduto = await _produtoService.AdicionarAsync(produto);
+
+                return Json(new
+                {
+                    sucesso = true,
+                    id = novoProduto.Id,
+                    descricao = novoProduto.Descricao,
+                    codigoBarras = novoProduto.CodigoBarras ?? "",
+                    sigla = sigla,
+                    precoCompra = 0m,
+                    saldo = 0m
                 });
             }
             catch (Exception ex)

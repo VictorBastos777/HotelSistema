@@ -22,7 +22,13 @@ namespace HotelSistema.Model.Entities
         [Column("percentual")]
         public decimal Percentual { get; set; }
 
+        [Column("id_forma_pagamento")]
+        public int? IdFormaPagamento { get; set; }
+
         [ForeignKey(nameof(IdCondPagamento))]
         public virtual CondicaoPagamento? CondicaoPagamento { get; set; }
+
+        [ForeignKey(nameof(IdFormaPagamento))]
+        public virtual FormaPagamento? FormaPagamento { get; set; }
     }
 }

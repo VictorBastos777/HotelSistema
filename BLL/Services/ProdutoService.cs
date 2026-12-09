@@ -60,8 +60,8 @@ namespace HotelSistema.BLL.Services
 
         public async Task AtualizarAsync(Produto produto)
         {
-            bool existe = await _context.Produtos.AnyAsync(p => p.Id == produto.Id);
-            if (!existe)
+            var existente = await _context.Produtos.FirstOrDefaultAsync(p => p.Id == produto.Id);
+            if (existente == null)
             {
                 throw new Exception("Produto não encontrado para atualização.");
             }
@@ -75,7 +75,17 @@ namespace HotelSistema.BLL.Services
                 }
             }
 
-            _context.Produtos.Update(produto);
+            // Atualiza apenas dados cadastrais e preço de venda;
+            // PrecoCompra, CustoMedio e Saldo são controlados pelas Compras.
+            existente.Descricao = produto.Descricao;
+            existente.CodigoBarras = produto.CodigoBarras;
+            existente.IdMarca = produto.IdMarca;
+            existente.IdGrupo = produto.IdGrupo;
+            existente.IdUnidade = produto.IdUnidade;
+            existente.PesoBruto = produto.PesoBruto;
+            existente.PesoLiquido = produto.PesoLiquido;
+            existente.PrecoVenda = produto.PrecoVenda;
+
             await _context.SaveChangesAsync();
         }
 

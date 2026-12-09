@@ -1,0 +1,79 @@
+@model HotelSistema.Web.Models.CondicaoPagamentoViewModel
+
+@{
+    ViewData["Title"] = "Detalhes da Condição de Pagamento";
+}
+
+<div class="mb-4">
+    <h3 class="fw-bold mb-1">Detalhes da Condição de Pagamento</h3>
+    <p class="text-muted mb-0">Informações cadastrais, percentuais de encargos e parcelas configuradas</p>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <dl class="row mb-4">
+            <dt class="col-sm-3 text-muted">Identificador (ID)</dt>
+            <dd class="col-sm-9 fw-semibold">#@Model.Id</dd>
+
+            <dt class="col-sm-3 text-muted">Condição de Pagamento</dt>
+            <dd class="col-sm-9 fw-bold fs-5 text-primary">@Model.Descricao</dd>
+
+            <dt class="col-sm-3 text-muted">Nº de Parcelas</dt>
+            <dd class="col-sm-9"><span class="badge bg-light text-dark border">@Model.QtdParcelas x</span></dd>
+
+            <dt class="col-sm-3 text-muted">Desconto / Multa / Juros</dt>
+            <dd class="col-sm-9">
+                Desconto: <strong>@Model.Desconto.ToString("N2")%</strong> |
+                Multa: <strong>@Model.Multa.ToString("N2")%</strong> |
+                Juros: <strong>@Model.Juros.ToString("N2")%</strong>
+            </dd>
+
+            <dt class="col-sm-3 text-muted">Status</dt>
+            <dd class="col-sm-9">
+                @if (Model.Ativo)
+                {
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Ativo</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1">Inativo</span>
+                }
+            </dd>
+        </dl>
+
+        <h6 class="fw-bold text-secondary text-uppercase small mb-2 pt-3 border-top">Parcelas Configuradas</h6>
+        <div class="table-responsive border rounded-3">
+            <table class="table table-sm table-striped align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 90px;" class="text-center">Parcela</th>
+                        <th style="width: 150px;" class="text-end">Percentual (%)</th>
+                        <th style="width: 130px;" class="text-end">Dias</th>
+                        <th>Forma de Pagamento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Parcelas)
+                    {
+                        <tr>
+                            <td class="text-center fw-semibold text-muted">@p.NumeroParcela</td>
+                            <td class="text-end fw-semibold">@p.Percentual.ToString("N2")%</td>
+                            <td class="text-end">@p.DiasVencimento dia(s)</td>
+                            <td>
+                                <span class="badge bg-light text-dark border">@(string.IsNullOrEmpty(p.NomeFormaPagamento) ? "-" : p.NomeFormaPagamento)</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer bg-white border-top-0 pt-0 pb-4 px-4 d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary px-4">
+            <i class="bi bi-pencil me-1"></i>Editar
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary px-4">
+            Voltar
+        </a>
+    </div>
+</div>

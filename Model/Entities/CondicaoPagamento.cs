@@ -18,6 +18,15 @@ namespace HotelSistema.Model.Entities
         [Column("qtd_parcelas")]
         public int QtdParcelas { get; set; } = 1;
 
+        [Column("desconto")]
+        public decimal Desconto { get; set; } = 0m;
+
+        [Column("multa")]
+        public decimal Multa { get; set; } = 0m;
+
+        [Column("juros")]
+        public decimal Juros { get; set; } = 0m;
+
         [Column("ativo")]
         public int Ativo { get; set; } = 1;
 

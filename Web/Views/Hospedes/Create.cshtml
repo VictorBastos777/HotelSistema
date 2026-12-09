@@ -271,41 +271,7 @@
     </div>
 </div>
 
-<!-- ========================================== -->
-<!-- MODAL: NOVA CONDIÇÃO DE PAGAMENTO          -->
-<!-- ========================================== -->
-<div class="modal fade" id="modalNovaCondicao" tabindex="-1" aria-labelledby="modalNovaCondicaoLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold" id="modalNovaCondicaoLabel">
-                    <i class="bi bi-credit-card-fill me-2"></i>Nova Condição de Pagamento
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
-            </div>
-            <div class="modal-body p-4">
-                <div id="modalCondicaoErro" class="alert alert-danger d-none py-2" role="alert"></div>
-
-                <div class="mb-3">
-                    <label for="modalCondicaoDescricao" class="form-label fw-semibold">Descrição <span class="text-danger">*</span></label>
-                    <input type="text" id="modalCondicaoDescricao" class="form-control bg-light" placeholder="Ex: 30 / 60 Dias ou À Vista" />
-                </div>
-
-                <div class="mb-3">
-                    <label for="modalCondicaoParcelas" class="form-label fw-semibold">Quantidade de Parcelas <span class="text-danger">*</span></label>
-                    <input type="number" id="modalCondicaoParcelas" class="form-control bg-light" value="1" min="1" max="120" />
-                </div>
-            </div>
-            <div class="modal-footer bg-light border-top-0">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-primary px-4" id="btnSalvarCondicaoModal">
-                    <span class="spinner-border spinner-border-sm d-none me-1" id="spinnerCondicao" role="status"></span>
-                    Salvar Condição
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
+<partial name="_ModalCondicaoPagamento" />
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
@@ -489,47 +455,6 @@
                     complete: function() {
                         $('#spinnerPais').addClass('d-none');
                         $('#btnSalvarPaisModal').prop('disabled', false);
-                    }
-                });
-            });
-
-            // 7. AJAX: Salvar Nova Condição de Pagamento
-            $('#btnSalvarCondicaoModal').on('click', function() {
-                var desc = $('#modalCondicaoDescricao').val().trim();
-                var parcelas = $('#modalCondicaoParcelas').val();
-
-                if (!desc || !parcelas) {
-                    $('#modalCondicaoErro').text('Informe a descrição e a quantidade de parcelas.').removeClass('d-none');
-                    return;
-                }
-
-                $('#spinnerCondicao').removeClass('d-none');
-                $('#btnSalvarCondicaoModal').prop('disabled', true);
-                $('#modalCondicaoErro').addClass('d-none');
-
-                $.ajax({
-                    url: '@Url.Action("CriarCondicaoPagamentoAjax", "Hospedes")',
-                    type: 'POST',
-                    contentType: 'application/json',
-                    data: JSON.stringify({ descricao: desc, qtdParcelas: parseInt(parcelas) }),
-                    success: function(resp) {
-                        if (resp.sucesso) {
-                            var novaOpcao = new Option(resp.condicao.descricao, resp.condicao.id, true, true);
-                            $('#IdCondicaoPagamento').append(novaOpcao).trigger('change');
-                            $('#auxIdCondicao').val(resp.condicao.id);
-                            bootstrap.Modal.getInstance(document.getElementById('modalNovaCondicao')).hide();
-                            $('#modalCondicaoDescricao').val('');
-                            $('#modalCondicaoParcelas').val(1);
-                        } else {
-                            $('#modalCondicaoErro').text(resp.mensagem || 'Erro ao cadastrar condição de pagamento.').removeClass('d-none');
-                        }
-                    },
-                    error: function() {
-                        $('#modalCondicaoErro').text('Erro na requisição ao servidor.').removeClass('d-none');
-                    },
-                    complete: function() {
-                        $('#spinnerCondicao').addClass('d-none');
-                        $('#btnSalvarCondicaoModal').prop('disabled', false);
                     }
                 });
             });

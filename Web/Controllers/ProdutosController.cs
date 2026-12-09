@@ -131,10 +131,10 @@ namespace HotelSistema.Web.Controllers
                         IdUnidade = viewModel.IdUnidade,
                         PesoBruto = viewModel.PesoBruto ?? 0,
                         PesoLiquido = viewModel.PesoLiquido ?? 0,
-                        PrecoCompra = viewModel.PrecoCompra,
+                        PrecoCompra = 0,
                         PrecoVenda = viewModel.PrecoVenda,
-                        CustoMedio = viewModel.CustoMedio ?? viewModel.PrecoCompra,
-                        Saldo = viewModel.Saldo ?? 0
+                        CustoMedio = 0,
+                        Saldo = 0
                     };
 
                     await _produtoService.AdicionarAsync(produto);

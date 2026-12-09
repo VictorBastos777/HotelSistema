@@ -152,6 +152,37 @@
                     <span asp-validation-for="IdCidade" class="text-danger small"></span>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- 4. COMERCIAL -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex align-items-center gap-2 mb-4 text-secondary">
+                <i class="bi bi-wallet2 fs-5"></i>
+                <span class="text-uppercase fw-bold small" style="letter-spacing: 0.5px;">COMERCIAL</span>
+            </div>
+
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <label asp-for="IdCondPagamento" class="form-label fw-semibold small mb-1">Condição de Pagamento <span class="text-danger">*</span></label>
+                    <div class="input-group input-group-sm flex-nowrap">
+                        <select asp-for="IdCondPagamento" id="IdCondPagamento" asp-items="ViewBag.CondicoesPagamento" class="form-select form-select-sm bg-light">
+                            <option value="">Selecione uma condição</option>
+                        </select>
+                        <button type="button" class="btn btn-sm btn-outline-primary" title="Cadastrar Nova Condição de Pagamento" data-bs-toggle="modal" data-bs-target="#modalNovaCondicao" data-select-alvo="IdCondPagamento">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="IdCondPagamento" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="LimiteCredito" class="form-label fw-semibold small mb-1">Limite de Crédito <span class="text-danger">*</span></label>
+                    <input asp-for="LimiteCredito" class="form-control form-control-sm bg-light" type="number" step="0.01" placeholder="0.00" />
+                    <span asp-validation-for="LimiteCredito" class="text-danger small"></span>
+                </div>
+            </div>
 
             <div class="d-flex justify-content-end align-items-center gap-3 pt-4 border-top mt-4">
                 <a asp-action="Index" class="btn btn-link text-muted text-decoration-none px-3">
@@ -164,6 +195,8 @@
         </div>
     </div>
 </form>
+
+<partial name="_ModalCondicaoPagamento" />
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}

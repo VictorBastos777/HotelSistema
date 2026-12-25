@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Documento de planejamento: fica só no computador
+Planejamento do Sistema de Gest*Hoteleira*.pdf

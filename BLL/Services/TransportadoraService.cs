@@ -103,13 +103,13 @@ namespace HotelSistema.BLL.Services
             bool temCompras = await _context.Nfes.AnyAsync(n => n.TranspCodigo == id);
             if (temCompras)
             {
-                throw new Exception("Não é possível excluir esta transportadora pois existem compras / fretes vinculados a ela.");
+                throw new Exception("existem compras / fretes vinculados a ele.");
             }
 
             bool temVeiculos = await _context.Veiculos.AnyAsync(v => v.TranspCodigo == id);
             if (temVeiculos)
             {
-                throw new Exception("Não é possível excluir esta transportadora pois existem veículos vinculados a ela.");
+                throw new Exception("existem veículos vinculados a ele.");
             }
 
             _context.Transportadoras.Remove(transportadora);

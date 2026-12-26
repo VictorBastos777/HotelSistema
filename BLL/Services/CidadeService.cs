@@ -76,8 +76,21 @@ namespace HotelSistema.BLL.Services
                 throw new Exception("Cidade não encontrada para exclusão.");
             }
 
+            int hospedes = await _context.Hospedes.CountAsync(h => h.IdCidade == id);
+            int fornecedores = await _context.Fornecedores.CountAsync(f => f.IdCidade == id);
+            int transportadoras = await _context.Transportadoras.CountAsync(t => t.IdCidade == id);
+
+            var usos = new List<string>();
+            if (hospedes > 0) usos.Add($"{hospedes} hóspede(s)");
+            if (fornecedores > 0) usos.Add($"{fornecedores} fornecedor(es)");
+            if (transportadoras > 0) usos.Add($"{transportadoras} transportadora(s)");
+            if (usos.Count > 0)
+            {
+                throw new Exception($"ela está no cadastro de {string.Join(", ", usos)}.");
+            }
+
             _context.Cidades.Remove(cidade);
-            await _context.SaveChangesAsync();
+            await _context.SalvarExclusaoAsync();
         }
     }
 }

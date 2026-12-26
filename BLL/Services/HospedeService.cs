@@ -78,8 +78,14 @@ namespace HotelSistema.BLL.Services
                 throw new Exception("Hóspede não encontrado para exclusão.");
             }
 
+            int reservas = await _context.Reservas.CountAsync(r => r.IdHospede == id);
+            if (reservas > 0)
+            {
+                throw new Exception($"ele tem {reservas} reserva(s) registrada(s).");
+            }
+
             _context.Hospedes.Remove(hospede);
-            await _context.SaveChangesAsync();
+            await _context.SalvarExclusaoAsync();
         }
     }
 }

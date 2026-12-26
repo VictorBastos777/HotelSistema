@@ -103,7 +103,7 @@ namespace HotelSistema.BLL.Services
             bool temCompras = await _context.Nfes.AnyAsync(n => n.FornCodigo == id);
             if (temCompras)
             {
-                throw new Exception("Não é possível excluir este fornecedor pois existem compras / NF-e registradas vinculadas a ele.");
+                throw new Exception("existem compras / NF-e registradas vinculadas a ele.");
             }
 
             _context.Fornecedores.Remove(fornecedor);

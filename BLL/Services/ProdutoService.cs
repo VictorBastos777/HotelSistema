@@ -97,8 +97,16 @@ namespace HotelSistema.BLL.Services
                 throw new Exception("Produto não encontrado para exclusão.");
             }
 
+            int compras = await _context.ProdutosNfe.CountAsync(i => i.ProdCodigo == id);
+            if (compras > 0)
+            {
+                throw new Exception(compras == 1
+                    ? "ele aparece em 1 compra (NF-e) já lançada."
+                    : $"ele aparece em {compras} compras (NF-e) já lançadas.");
+            }
+
             _context.Produtos.Remove(produto);
-            await _context.SaveChangesAsync();
+            await _context.SalvarExclusaoAsync();
         }
     }
 }

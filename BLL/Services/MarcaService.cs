@@ -81,13 +81,13 @@ namespace HotelSistema.BLL.Services
             bool temProdutos = await _context.Produtos.AnyAsync(p => p.IdMarca == id);
             if (temProdutos)
             {
-                throw new Exception("Não é possível excluir esta marca pois existem produtos vinculados a ela.");
+                throw new Exception("existem produtos vinculados a ela.");
             }
 
             bool temModelos = await _context.Modelos.AnyAsync(m => m.IdMarca == id);
             if (temModelos)
             {
-                throw new Exception("Não é possível excluir esta marca pois existem modelos vinculados a ela.");
+                throw new Exception("existem modelos vinculados a ela.");
             }
 
             _context.Marcas.Remove(marca);

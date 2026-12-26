@@ -79,7 +79,7 @@ namespace HotelSistema.BLL.Services
             bool temProdutos = await _context.Produtos.AnyAsync(p => p.IdGrupo == id);
             if (temProdutos)
             {
-                throw new Exception("Não é possível excluir este grupo pois existem produtos vinculados a ele.");
+                throw new Exception("existem produtos vinculados a ele.");
             }
 
             _context.GruposProduto.Remove(grupo);

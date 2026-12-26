@@ -76,8 +76,14 @@ namespace HotelSistema.BLL.Services
                 throw new Exception("Estado não encontrado para exclusão.");
             }
 
+            int cidades = await _context.Cidades.CountAsync(c => c.EstadoId == id);
+            if (cidades > 0)
+            {
+                throw new Exception($"ele tem {cidades} cidade(s) cadastrada(s).");
+            }
+
             _context.Estados.Remove(estado);
-            await _context.SaveChangesAsync();
+            await _context.SalvarExclusaoAsync();
         }
     }
 }

@@ -1012,6 +1012,13 @@
             atualizarTabela();
         }
 
+        // Texto vindo de cadastro passa por aqui antes de entrar em innerHTML: assim aspas e
+        // sinais como < aparecem na tela como foram digitados, sem virar código
+        function escaparHtml(texto) {
+            const mapa = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+            return String(texto ?? '').replace(/[&<>"']/g, c => mapa[c]);
+        }
+
         function atualizarTabela() {
             corpoTabelaItens.innerHTML = '';
 
@@ -1041,8 +1048,8 @@
                             </button>
                             <!-- Hidden inputs para model binding ASP.NET Core -->
                             <input type="hidden" name="Itens[${index}].ProdCodigo" value="${item.ProdCodigo}" />
-                            <input type="hidden" name="Itens[${index}].DescricaoProduto" value="${item.DescricaoProduto}" />
-                            <input type="hidden" name="Itens[${index}].SiglaUnidade" value="${item.SiglaUnidade}" />
+                            <input type="hidden" name="Itens[${index}].DescricaoProduto" value="${escaparHtml(item.DescricaoProduto)}" />
+                            <input type="hidden" name="Itens[${index}].SiglaUnidade" value="${escaparHtml(item.SiglaUnidade)}" />
                             <input type="hidden" name="Itens[${index}].Quantidade" value="${item.Quantidade}" />
                             <input type="hidden" name="Itens[${index}].ValorUnitario" value="${item.ValorUnitario}" />
                             <input type="hidden" name="Itens[${index}].ValorDesconto" value="${item.ValorDesconto || 0}" />
@@ -1052,8 +1059,8 @@
                             <input type="hidden" name="__Invariant" value="Itens[${index}].ValorDesconto" />
                         </td>
                         <td class="fw-bold text-muted">${item.ProdCodigo}</td>
-                        <td class="fw-semibold text-dark">${item.DescricaoProduto}</td>
-                        <td class="text-center"><span class="badge bg-light text-secondary border">${item.SiglaUnidade}</span></td>
+                        <td class="fw-semibold text-dark">${escaparHtml(item.DescricaoProduto)}</td>
+                        <td class="text-center"><span class="badge bg-light text-secondary border">${escaparHtml(item.SiglaUnidade)}</span></td>
                         <td class="text-end fw-semibold">${Number(item.Quantidade).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 3 })}</td>
                         <td class="text-end">${formatarMoeda(item.ValorUnitario)}</td>
                         <td class="text-end text-muted">${formatarMoeda(item.ValorDesconto || 0)}</td>
@@ -1113,7 +1120,7 @@
 
         function mensagemPrevia(texto) {
             const tbody = document.getElementById('tbodyPreviaParcelas');
-            if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted small py-3">${texto}</td></tr>`;
+            if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted small py-3">${escaparHtml(texto)}</td></tr>`;
         }
 
         function atualizarPreviaParcelas() {
@@ -1161,7 +1168,7 @@
                         <td>${p.diasVencimento}</td>
                         <td>${formatarDataBr(vencimento)}</td>
                         <td class="text-end">${Number(p.percentual).toFixed(2).replace('.', ',')}%</td>
-                        <td>${formaPadrao}</td>
+                        <td>${escaparHtml(formaPadrao)}</td>
                         <td class="text-end fw-bold text-success">${formatarUnidades(valor)}</td>
                     </tr>`;
             }).join('');

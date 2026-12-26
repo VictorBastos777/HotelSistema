@@ -46,9 +46,17 @@ using (var scope = app.Services.CreateScope())
             ALTER TABLE tbcondicao_pagamento_parcela ADD COLUMN IF NOT EXISTS id_forma_pagamento integer NULL REFERENCES tbforma_pagamento(id_forma_pagamento);
         ");
     }
-    catch
+    catch (Exception ex)
     {
-        // Ignora caso o banco ainda não esteja acessível no momento da inicialização de ferramentas
+        // Sem o banco pronto nenhuma tela funciona: registra o motivo e não abre o sistema
+        app.Logger.LogCritical(ex,
+            "O sistema não foi iniciado porque houve falha ao preparar o banco de dados. " +
+            "Confira se o PostgreSQL está ligado, se a conexão \"DefaultConnection\" está correta " +
+            "e se as tabelas do sistema existem. Motivo: {Motivo}", ex.Message);
+
+        Environment.ExitCode = 1;
+        await app.DisposeAsync(); // grava os logs pendentes antes de sair
+        return;
     }
 }
 

@@ -17,8 +17,8 @@ namespace HotelSistema.BLL.Interfaces
         Task<IEnumerable<Produto>> ObterProdutosAsync();
         Task<IEnumerable<Fornecedor>> ObterFornecedoresAsync();
         Task<IEnumerable<Transportadora>> ObterTransportadorasAsync();
-        Task<IEnumerable<FormaPagamento>> ObterFormasPagamentoAsync();
-        Task<IEnumerable<CondicaoPagamento>> ObterCondicoesPagamentoAsync();
+        Task<IEnumerable<FormaPagamento>> ObterFormasPagamentoAsync(int? idEmUso = null);
+        Task<IEnumerable<CondicaoPagamento>> ObterCondicoesPagamentoAsync(int? idEmUso = null);
         Task<IEnumerable<Veiculo>> ObterVeiculosAsync();
     }
 }

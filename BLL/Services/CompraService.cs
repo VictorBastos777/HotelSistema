@@ -197,13 +197,29 @@ namespace HotelSistema.BLL.Services
                 throw new Exception("Nota fiscal de compra não encontrada para atualização.");
             }
 
-            _context.Entry(existente).CurrentValues.SetValues(nfe);
-
-            // Valores, condição ou data de emissão podem ter mudado: refaz o Contas a Pagar
-            // com o total atualizado (os itens não são editáveis nesta tela)
+            // Os itens não são editáveis nesta tela, então o total deles vale para antes e depois
             decimal totalItens = existente.ProdutosNfe.Sum(i =>
                 Math.Max(0, ((i.Quantidade ?? 0m) * (i.ValorUnitario ?? 0m)) - (i.ValorDesconto ?? 0m)));
+            decimal totalAnterior = CalcularTotalNota(totalItens, existente);
+            var condicaoAnterior = existente.IdCondPagamento;
+            var emissaoAnterior = existente.DataEmissao?.Date;
+
+            _context.Entry(existente).CurrentValues.SetValues(nfe);
+
             decimal totalNota = CalcularTotalNota(totalItens, existente);
+
+            // Só refaz o Contas a Pagar se mudou algo que afeta as parcelas. Sem isso, corrigir
+            // outro campo trocaria as parcelas combinadas pelas da condição como ela está hoje
+            bool refazerParcelas = !existente.ContasPagar.Any()
+                || totalNota != totalAnterior
+                || existente.IdCondPagamento != condicaoAnterior
+                || existente.DataEmissao?.Date != emissaoAnterior;
+
+            if (!refazerParcelas)
+            {
+                await _context.SaveChangesAsync();
+                return;
+            }
 
             var novasContas = await GerarContasPagarAsync(existente, totalNota);
 
@@ -411,18 +427,20 @@ namespace HotelSistema.BLL.Services
                 .ToListAsync();
         }
 
-        public async Task<IEnumerable<FormaPagamento>> ObterFormasPagamentoAsync()
+        // Lista as formas ativas e, na edição, também a que a nota já usa, mesmo desativada
+        public async Task<IEnumerable<FormaPagamento>> ObterFormasPagamentoAsync(int? idEmUso = null)
         {
             return await _context.FormasPagamento
-                .Where(fp => fp.Ativo == 1)
+                .Where(fp => fp.Ativo == 1 || fp.Id == idEmUso)
                 .OrderBy(fp => fp.Descricao)
                 .ToListAsync();
         }
 
-        public async Task<IEnumerable<CondicaoPagamento>> ObterCondicoesPagamentoAsync()
+        // Lista as condições ativas e, na edição, também a que a nota já usa, mesmo desativada
+        public async Task<IEnumerable<CondicaoPagamento>> ObterCondicoesPagamentoAsync(int? idEmUso = null)
         {
             return await _context.CondicoesPagamento
-                .Where(cp => cp.Ativo == 1)
+                .Where(cp => cp.Ativo == 1 || cp.Id == idEmUso)
                 .OrderBy(cp => cp.Descricao)
                 .ToListAsync();
         }

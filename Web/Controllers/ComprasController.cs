@@ -311,11 +311,19 @@ namespace HotelSistema.Web.Controllers
             var fornecedores = await _compraService.ObterFornecedoresAsync();
             ViewBag.Fornecedores = new SelectList(fornecedores, "Id", "RazaoSocial", model?.FornCodigo);
 
-            var formasPgto = await _compraService.ObterFormasPagamentoAsync();
-            ViewBag.FormasPagamento = new SelectList(formasPgto, "Id", "Descricao", model?.IdFormaPagamento);
+            var formasPgto = await _compraService.ObterFormasPagamentoAsync(model?.IdFormaPagamento);
+            ViewBag.FormasPagamento = new SelectList(formasPgto.Select(f => new
+            {
+                f.Id,
+                Descricao = f.Ativo == 1 ? f.Descricao : $"{f.Descricao} (inativa)"
+            }), "Id", "Descricao", model?.IdFormaPagamento);
 
-            var condicoesPgto = await _compraService.ObterCondicoesPagamentoAsync();
-            ViewBag.CondicoesPagamento = new SelectList(condicoesPgto, "Id", "Descricao", model?.IdCondPagamento);
+            var condicoesPgto = await _compraService.ObterCondicoesPagamentoAsync(model?.IdCondPagamento);
+            ViewBag.CondicoesPagamento = new SelectList(condicoesPgto.Select(c => new
+            {
+                c.Id,
+                Descricao = c.Ativo == 1 ? c.Descricao : $"{c.Descricao} (inativa)"
+            }), "Id", "Descricao", model?.IdCondPagamento);
 
             var transportadoras = await _compraService.ObterTransportadorasAsync();
             ViewBag.Transportadoras = new SelectList(transportadoras, "Id", "RazaoSocial", model?.TranspCodigo);

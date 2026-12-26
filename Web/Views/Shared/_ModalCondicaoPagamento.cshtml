@@ -271,7 +271,7 @@
 
             fetch('@Url.Action("CriarCondicaoPagamentoAjax", "CondicoesPagamento")', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': tokenCsrf() },
                 body: JSON.stringify(payload)
             })
             .then(r => r.json())

@@ -367,7 +367,7 @@
 
                 fetch('@Url.Action("CriarFormaPagamentoAjax", "FormasPagamento")', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': tokenCsrf() },
                     body: JSON.stringify({ descricao: descricao, ativo: ativo })
                 })
                 .then(r => r.json())

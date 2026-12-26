@@ -1454,6 +1454,7 @@
                 fetch('@Url.Action("CriarFornecedorAjax", "Compras")', {
                     method: 'POST',
                     headers: {
+                        'RequestVerificationToken': tokenCsrf(),
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(payload)
@@ -1669,7 +1670,7 @@
 
                 fetch('@Url.Action("CriarMarcaAjax", "Produtos")', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': tokenCsrf() },
                     body: JSON.stringify({ nome: nome })
                 })
                 .then(r => r.json())
@@ -1726,7 +1727,7 @@
 
                 fetch('@Url.Action("CriarGrupoAjax", "Produtos")', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': tokenCsrf() },
                     body: JSON.stringify({ nome: nome })
                 })
                 .then(r => r.json())
@@ -1785,7 +1786,7 @@
 
                 fetch('@Url.Action("CriarUnidadeAjax", "Produtos")', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': tokenCsrf() },
                     body: JSON.stringify({ sigla: sigla, descricao: descricao })
                 })
                 .then(r => r.json())
@@ -1885,7 +1886,7 @@
 
                 fetch('@Url.Action("CriarProdutoAjax", "Compras")', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': tokenCsrf() },
                     body: JSON.stringify(payload)
                 })
                 .then(r => r.json())
@@ -2034,7 +2035,7 @@
 
                 fetch('@Url.Action("CriarFormaPagamentoAjax", "FormasPagamento")', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': tokenCsrf() },
                     body: JSON.stringify({ descricao: descricao, ativo: ativo })
                 })
                 .then(r => r.json())

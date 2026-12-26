@@ -2,6 +2,21 @@
 // for details on configuring this project to bundle and minify static web assets.
 
 // ==========================================
+// PROTEÇÃO CSRF
+// O servidor recusa (erro 400) todo POST sem este token. Os formulários já o enviam
+// sozinhos, e o $.ajax recebe o cabeçalho aqui. No fetch, é preciso incluir:
+// headers: { 'RequestVerificationToken': tokenCsrf() }
+// ==========================================
+function tokenCsrf() {
+    return document.querySelector('meta[name="csrf-token"]')?.content || '';
+}
+
+$.ajaxPrefilter(function (options, originalOptions, xhr) {
+    // Nunca envia o token para outro site
+    if (!options.crossDomain) xhr.setRequestHeader('RequestVerificationToken', tokenCsrf());
+});
+
+// ==========================================
 // TEMA CLARO / ESCURO
 // O tema fica no atributo data-bs-theme do <html> (padrão do Bootstrap 5.3)
 // e a escolha é salva no navegador para valer em todas as telas.

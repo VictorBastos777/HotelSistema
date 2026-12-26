@@ -1,8 +1,11 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Token CSRF enviado pelos pop-ups (ver tokenCsrf no site.js) -->
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
     <title>@ViewData["Title"] - HotelSistema</title>
     <script>
         // Aplica o tema salvo antes de desenhar a página (evita "piscar" claro no tema escuro)

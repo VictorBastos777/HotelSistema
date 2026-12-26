@@ -355,21 +355,21 @@
                     url: '@Url.Action("CriarCidadeAjax", "Hospedes")',
                     type: 'POST',
                     contentType: 'application/json',
-                    data: JSON.stringify({ nome: nome, id_estado: parseInt(estadoId) }),
+                    data: JSON.stringify({ nome: nome, estadoId: parseInt(estadoId) }),
                     success: function(resp) {
-                        if (resp.sucesso) {
-                            var novaOpcao = new Option(resp.cidade.descricao, resp.cidade.id, true, true);
+                        if (resp.success) {
+                            var novaOpcao = new Option(resp.descricao, resp.id, true, true);
                             $('#IdCidade').append(novaOpcao).trigger('change');
-                            $('#auxIdCidade').val(resp.cidade.id);
+                            $('#auxIdCidade').val(resp.id);
                             bootstrap.Modal.getInstance(document.getElementById('modalNovaCidade')).hide();
                             $('#modalCidadeNome').val('');
                             $('#modalCidadeEstadoId').val('');
                         } else {
-                            $('#modalCidadeErro').text(resp.mensagem || 'Erro ao cadastrar cidade.').removeClass('d-none');
+                            $('#modalCidadeErro').text(resp.message || 'Erro ao cadastrar cidade.').removeClass('d-none');
                         }
                     },
-                    error: function() {
-                        $('#modalCidadeErro').text('Erro na requisição ao servidor.').removeClass('d-none');
+                    error: function(xhr) {
+                        $('#modalCidadeErro').text(xhr.responseJSON?.message || 'Erro na requisição ao servidor.').removeClass('d-none');
                     },
                     complete: function() {
                         $('#spinnerCidade').addClass('d-none');
@@ -397,21 +397,21 @@
                     url: '@Url.Action("CriarEstadoAjax", "Hospedes")',
                     type: 'POST',
                     contentType: 'application/json',
-                    data: JSON.stringify({ estado: nome, siglaEstado: uf, id_pais: parseInt(paisId) }),
+                    data: JSON.stringify({ nome: nome, uf: uf, paisId: parseInt(paisId) }),
                     success: function(resp) {
-                        if (resp.sucesso) {
-                            var novaOpcao = new Option(resp.estado.descricao, resp.estado.id, true, true);
-                            $('#modalCidadeEstadoId').append(novaOpcao).val(resp.estado.id);
+                        if (resp.success) {
+                            var novaOpcao = new Option(resp.descricao, resp.id, true, true);
+                            $('#modalCidadeEstadoId').append(novaOpcao).val(resp.id);
                             bootstrap.Modal.getInstance(document.getElementById('modalNovoEstado')).hide();
                             $('#modalEstadoNome').val('');
                             $('#modalEstadoUf').val('');
                             $('#modalEstadoPaisId').val('');
                         } else {
-                            $('#modalEstadoErro').text(resp.mensagem || 'Erro ao cadastrar estado.').removeClass('d-none');
+                            $('#modalEstadoErro').text(resp.message || 'Erro ao cadastrar estado.').removeClass('d-none');
                         }
                     },
-                    error: function() {
-                        $('#modalEstadoErro').text('Erro na requisição ao servidor.').removeClass('d-none');
+                    error: function(xhr) {
+                        $('#modalEstadoErro').text(xhr.responseJSON?.message || 'Erro na requisição ao servidor.').removeClass('d-none');
                     },
                     complete: function() {
                         $('#spinnerEstado').addClass('d-none');
@@ -438,20 +438,20 @@
                     url: '@Url.Action("CriarPaisAjax", "Hospedes")',
                     type: 'POST',
                     contentType: 'application/json',
-                    data: JSON.stringify({ nome: nome, sigla: uf }),
+                    data: JSON.stringify({ nome: nome, uf: uf }),
                     success: function(resp) {
-                        if (resp.sucesso) {
-                            var novaOpcao = new Option(resp.pais.descricao, resp.pais.id, true, true);
-                            $('#modalEstadoPaisId').append(novaOpcao).val(resp.pais.id);
+                        if (resp.success) {
+                            var novaOpcao = new Option(resp.descricao, resp.id, true, true);
+                            $('#modalEstadoPaisId').append(novaOpcao).val(resp.id);
                             bootstrap.Modal.getInstance(document.getElementById('modalNovoPais')).hide();
                             $('#modalPaisNome').val('');
                             $('#modalPaisUf').val('');
                         } else {
-                            $('#modalPaisErro').text(resp.mensagem || 'Erro ao cadastrar país.').removeClass('d-none');
+                            $('#modalPaisErro').text(resp.message || 'Erro ao cadastrar país.').removeClass('d-none');
                         }
                     },
-                    error: function() {
-                        $('#modalPaisErro').text('Erro na requisição ao servidor.').removeClass('d-none');
+                    error: function(xhr) {
+                        $('#modalPaisErro').text(xhr.responseJSON?.message || 'Erro na requisição ao servidor.').removeClass('d-none');
                     },
                     complete: function() {
                         $('#spinnerPais').addClass('d-none');
